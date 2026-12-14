@@ -36,7 +36,11 @@ struct ScheduleView: View {
                 } header: {
                     Text("Recurring Study Windows")
                 } footer: {
-                    Text("Enabled schedules register background monitoring with Apple's DeviceActivityCenter so shields activate automatically on selected weekdays.")
+                    if ScreenTimeManager.isFreePersonalSigningBuild {
+                        Text("Enabled schedules are evaluated automatically whenever your Apple Shortcuts automation checks Is ScrollBreak Blocking Active.")
+                    } else {
+                        Text("Enabled schedules register background monitoring with Apple's DeviceActivityCenter so shields activate automatically on selected weekdays.")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)

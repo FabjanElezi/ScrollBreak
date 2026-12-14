@@ -199,6 +199,15 @@ private struct ScrollBreakWidgetView: View {
                             .foregroundStyle(.white)
                     }
                 } else {
+                    #if FREE_PERSONAL_SIGNING
+                    Text("Dynamic Island Live")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.white)
+                    Text("Home widgets require App Groups; use Dynamic Island & Shortcuts.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                    #else
                     Text("\(entry.todayFocusedMinutes) / \(entry.dailyGoalMinutes) min")
                         .font(.headline.weight(.bold).monospacedDigit())
                         .foregroundStyle(.white)
@@ -206,6 +215,7 @@ private struct ScrollBreakWidgetView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                    #endif
                 }
 
                 Spacer()

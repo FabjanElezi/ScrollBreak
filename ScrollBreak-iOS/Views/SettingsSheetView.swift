@@ -96,27 +96,46 @@ struct SettingsSheetView: View {
                     )
                 }
 
-                Section("iCloud Synchronization") {
-                    Toggle(
-                        "Sync Schedules & Stats via iCloud",
-                        isOn: Binding(
-                            get: { store.snapshot.preferences.iCloudSyncEnabled },
-                            set: { enabled in
-                                store.updatePreferences { $0.iCloudSyncEnabled = enabled }
-                            }
-                        )
-                    )
-
-                    HStack {
-                        Text("Status")
-                        Spacer()
-                        Text(store.syncState.summaryText)
+                Section {
+                    if ScreenTimeManager.isFreePersonalSigningBuild {
+                        HStack {
+                            Text("Status")
+                            Spacer()
+                            Text("Local-only (Personal Team)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Text("iCloud CloudKit requires an enrolled Apple Developer Program account. Use JSON Backup below to transfer tasks and schedules between Mac and iPhone.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                    }
+                    } else {
+                        Toggle(
+                            "Sync Schedules & Stats via iCloud",
+                            isOn: Binding(
+                                get: { store.snapshot.preferences.iCloudSyncEnabled },
+                                set: { enabled in
+                                    store.updatePreferences { $0.iCloudSyncEnabled = enabled }
+                                }
+                            )
+                        )
 
-                    Button("Sync Now") {
-                        Task { await store.syncWithCloudKit() }
+                        HStack {
+                            Text("Status")
+                            Spacer()
+                            Text(store.syncState.summaryText)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Button("Sync Now") {
+                            Task { await store.syncWithCloudKit() }
+                        }
+                    }
+                } header: {
+                    Text("iCloud Synchronization")
+                } footer: {
+                    if ScreenTimeManager.isFreePersonalSigningBuild {
+                        Text("Personal Team installs from Xcode remain valid for 7 days; press Run (⌘R) in Xcode to refresh.")
                     }
                 }
             }
