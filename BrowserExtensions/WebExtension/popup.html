@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScrollBreak</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="popup-body">
+  <div class="popup-container">
+    <header class="popup-header">
+      <span class="popup-title">ScrollBreak</span>
+      <span id="status-pill" class="status-pill">Checking...</span>
+    </header>
+
+    <div class="popup-section">
+      <div class="popup-row">
+        <span class="label">Mode</span>
+        <span id="reason-text" class="value">—</span>
+      </div>
+      <div class="popup-row">
+        <span class="label">Focused Today</span>
+        <span id="focused-text" class="value">—</span>
+      </div>
+      <div class="popup-row">
+        <span class="label">Blocked Attempts</span>
+        <span id="blocked-text" class="value">—</span>
+      </div>
+    </div>
+
+    <div id="bridge-note" class="bridge-note"></div>
+
+    <button id="refresh-btn" class="refresh-btn">Refresh Status</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

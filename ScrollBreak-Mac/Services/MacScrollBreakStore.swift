@@ -1,0 +1,384 @@
+import Foundation
+import Observation
+import ScrollBreakCore
+
+@MainActor
+@Observable
+public final class MacScrollBreakStore {
+    public private(set) var snapshot: SharedStateSnapshot
+    public private(set) var now: Date = Date()
+    public private(set) var syncState: CloudSyncState = .idle
+    public var lastActionError: String?
+
+    public let browserBridge: BrowserExtensionService
+
+    private let engine = FocusSessionEngine()
+    private let scheduleEvaluator = ScheduleEvaluator()
+    private let statsAggregator = StatisticsAggregator()
+    private let syncEngine = CloudKitSyncEngine()
+    private var tickerTask: Task<Void, Never>?
+
+    public init(browserBridge: BrowserExtensionService? = nil) {
+        self.browserBridge = browserBridge ?? BrowserExtensionService()
+        self.snapshot = LocalStateStore.shared.loadSnapshot()
+        reconcile(at: Date())
+        startTicker()
+    }
+
+    // MARK: - Derived State
+
+    public var activeSession: FocusSession? {
+        snapshot.activeSession
+    }
+
+    public var activeSchedules: [FocusSchedule] {
+        scheduleEvaluator.activeSchedules(in: snapshot.schedules, at: now)
+    }
+
+    public var isBlockingActive: Bool {
+        engine.isBlockingCurrentlyActive(in: snapshot, at: now)
+    }
+
+    public var blockingStatusLabel: String {
+        if let active = activeSession, active.isEnforcingBlock {
+            return "Blocking Websites · \(active.title)"
+        }
+        if let sched = activeSchedules.first {
+            return "Scheduled Block · \(sched.name)"
+        }
+        return "Standby · Ready to Focus"
+    }
+
+    public var statisticsSummary: StatisticsSummary {
+        statsAggregator.summarize(snapshot: snapshot, referenceDate: now)
+    }
+
+    public var earlyEndEvaluation: EarlyEndEvaluation? {
+        guard let active = activeSession, active.isEnforcingBlock else { return nil }
+        return AntiImpulsePolicy().evaluateEarlyEnd(for: active, at: now)
+    }
+
+    public var missionProgress: [DailyMissionProgress] {
+        DailyMissionEvaluator().evaluate(missions: snapshot.dailyMissions, snapshot: snapshot, at: now)
+    }
+
+    // MARK: - Session Actions
+
+    public func startFocusSession(
+        preset: SessionPreset,
+        strictMode: Bool,
+        title: String = "Study Focus",
+        taskTitle: String? = nil,
+        objective: String? = nil
+    ) {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            let session = try engine.startSession(
+                in: &updated,
+                preset: preset,
+                title: title,
+                taskTitle: taskTitle,
+                objective: objective,
+                strictMode: strictMode,
+                at: Date()
+            )
+            persist(updated)
+            SessionNotificationManager.shared.scheduleSessionCompletion(
+                at: session.targetEndDate,
+                sessionTitle: session.title,
+                enabled: updated.preferences.notificationsEnabled
+            )
+        } catch {
+            lastActionError = error.localizedDescription
+        }
+    }
+
+    public func recordIntervention(returnedToStudy: Bool) {
+        var updated = snapshot
+        engine.recordIntervention(in: &updated, returnedToStudy: returnedToStudy, at: Date())
+        persist(updated)
+    }
+
+    public func saveStudyTask(_ task: StudyTask) {
+        var updated = snapshot
+        if let idx = updated.studyTasks.firstIndex(where: { $0.id == task.id }) {
+            updated.studyTasks[idx] = task
+        } else {
+            updated.studyTasks.insert(task, at: 0)
+        }
+        persist(updated)
+    }
+
+    public func toggleCustomMission(_ id: UUID) {
+        let todayKey = DailyStatistics.dateKey(for: Date())
+        var updated = snapshot
+        if let idx = updated.dailyMissions.firstIndex(where: { $0.id == id }) {
+            let currentlyDone = (updated.dailyMissions[idx].manualCompletedDateKey == todayKey)
+            updated.dailyMissions[idx].manualCompletedDateKey = currentlyDone ? nil : todayKey
+            updated.dailyMissions[idx].updatedAt = Date()
+            persist(updated)
+        }
+    }
+
+    public func addDailyMission(title: String, kind: DailyMissionKind, targetValue: Int) {
+        var updated = snapshot
+        updated.dailyMissions.append(
+            DailyMission(title: title, kind: kind, targetValue: targetValue)
+        )
+        persist(updated)
+    }
+
+    public func importParsedTasks(_ items: [ParsedStudyTaskItem], alsoCreateMissions: Bool) {
+        guard !items.isEmpty else { return }
+        var updated = snapshot
+        for item in items.reversed() {
+            let task = item.toStudyTask()
+            if !updated.studyTasks.contains(where: { $0.title.caseInsensitiveCompare(task.title) == .orderedSame }) {
+                updated.studyTasks.insert(task, at: 0)
+            }
+            if alsoCreateMissions {
+                let missionTitle = "\(item.title) (\(item.preset.title))"
+                if !updated.dailyMissions.contains(where: { $0.title.caseInsensitiveCompare(missionTitle) == .orderedSame }) {
+                    updated.dailyMissions.append(
+                        DailyMission(title: missionTitle, kind: .customObjective, targetValue: 1)
+                    )
+                }
+            }
+        }
+        persist(updated)
+    }
+
+    public func pauseSession() {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            try engine.pauseSession(in: &updated, at: Date())
+            persist(updated)
+            SessionNotificationManager.shared.cancelAllSessionNotifications()
+        } catch {
+            lastActionError = error.localizedDescription
+        }
+    }
+
+    public func resumeSession() {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            try engine.resumeSession(in: &updated, at: Date())
+            persist(updated)
+            if let session = updated.activeSession {
+                SessionNotificationManager.shared.scheduleSessionCompletion(
+                    at: session.targetEndDate,
+                    sessionTitle: session.title,
+                    enabled: updated.preferences.notificationsEnabled
+                )
+            }
+        } catch {
+            lastActionError = error.localizedDescription
+        }
+    }
+
+    public func requestEarlyEndCooldown() {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            let evaluation = try engine.requestEarlyEndCooldown(in: &updated, at: Date())
+            persist(updated)
+            if case .cooldownInProgress(let expiresAt, _) = evaluation {
+                SessionNotificationManager.shared.scheduleCooldownReady(
+                    at: expiresAt,
+                    enabled: updated.preferences.notificationsEnabled
+                )
+            }
+        } catch {
+            lastActionError = error.localizedDescription
+        }
+    }
+
+    public func cancelPendingCooldown() {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            try engine.cancelCooldown(in: &updated, at: Date())
+            persist(updated)
+        } catch {
+            lastActionError = error.localizedDescription
+        }
+    }
+
+    public func confirmEarlyEnd() {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            _ = try engine.confirmEarlyEnd(in: &updated, at: Date())
+            persist(updated)
+            SessionNotificationManager.shared.cancelAllSessionNotifications()
+            Task { await syncWithCloudKit() }
+        } catch {
+            lastActionError = error.localizedDescription
+        }
+    }
+
+    // MARK: - Website Blocking Rules
+
+    public func addBlockedDomain(_ rawInput: String) {
+        lastActionError = nil
+        let rule = BlockedDomainRule(domain: rawInput, includeSubdomains: true, isEnabled: true, isDefault: false)
+        guard rule.isValidHost else {
+            lastActionError = "Enter a valid domain such as instagram.com or reddit.com."
+            return
+        }
+        var updated = snapshot
+        if !updated.blockedDomains.contains(where: { $0.domain == rule.domain }) {
+            updated.blockedDomains.append(rule)
+            persist(updated)
+        }
+    }
+
+    public func toggleDomain(_ id: UUID, isEnabled: Bool) {
+        var updated = snapshot
+        if let idx = updated.blockedDomains.firstIndex(where: { $0.id == id }) {
+            updated.blockedDomains[idx].isEnabled = isEnabled
+            persist(updated)
+        }
+    }
+
+    public func removeDomain(_ id: UUID) {
+        var updated = snapshot
+        updated.blockedDomains.removeAll { $0.id == id && !$0.isDefault }
+        persist(updated)
+    }
+
+    // MARK: - Schedules & Preferences
+
+    public func upsertSchedule(_ schedule: FocusSchedule) {
+        var updated = snapshot
+        var edited = schedule
+        edited.updatedAt = Date()
+        if let idx = updated.schedules.firstIndex(where: { $0.id == edited.id }) {
+            updated.schedules[idx] = edited
+        } else {
+            updated.schedules.append(edited)
+        }
+        persist(updated)
+        Task { await syncWithCloudKit() }
+    }
+
+    public func toggleSchedule(_ id: UUID, isEnabled: Bool) {
+        var updated = snapshot
+        if let idx = updated.schedules.firstIndex(where: { $0.id == id }) {
+            updated.schedules[idx].isEnabled = isEnabled
+            updated.schedules[idx].updatedAt = Date()
+            persist(updated)
+            Task { await syncWithCloudKit() }
+        }
+    }
+
+    public func deleteSchedule(_ id: UUID) {
+        var updated = snapshot
+        updated.schedules.removeAll { $0.id == id }
+        persist(updated)
+        Task { await syncWithCloudKit() }
+    }
+
+    public func updatePreferences(_ transform: (inout ScrollBreakPreferences) -> Void) {
+        var updated = snapshot
+        transform(&updated.preferences)
+        updated.preferences.updatedAt = Date()
+        persist(updated)
+        Task { await syncWithCloudKit() }
+    }
+
+    // MARK: - Lifecycle & Sync
+
+    public func refreshFromDiskAndExtensions() {
+        let disk = LocalStateStore.shared.loadSnapshot()
+        var merged = snapshot
+        merged.lastChromeHeartbeat = disk.lastChromeHeartbeat
+        merged.lastSafariHeartbeat = disk.lastSafariHeartbeat
+        let key = DailyStatistics.dateKey(for: Date())
+        if let diskStat = disk.dailyStats[key] {
+            var localStat = merged.dailyStats[key] ?? DailyStatistics(dateKey: key)
+            localStat.blockedAttempts = max(localStat.blockedAttempts, diskStat.blockedAttempts)
+            merged.dailyStats[key] = localStat
+        }
+        snapshot = merged
+        browserBridge.refreshStatus()
+    }
+
+    public func syncWithCloudKit() async {
+        guard snapshot.preferences.iCloudSyncEnabled else {
+            syncState = .unavailable("iCloud sync disabled")
+            return
+        }
+        syncState = .syncing
+        let result = await syncEngine.sync(snapshot: snapshot)
+        syncState = result.state
+        if result.snapshot != snapshot {
+            persist(result.snapshot)
+        }
+    }
+
+    private func persist(_ newSnapshot: SharedStateSnapshot) {
+        let currentNow = Date()
+        self.now = currentNow
+        var mutable = newSnapshot
+        if engine.reconcile(snapshot: &mutable, at: currentNow) != nil {
+            SessionNotificationManager.shared.cancelAllSessionNotifications()
+        }
+        self.snapshot = mutable
+        LocalStateStore.shared.saveSnapshot(mutable, at: currentNow)
+    }
+
+    private func reconcile(at currentNow: Date) {
+        self.now = currentNow
+        var updated = snapshot
+        let completed = engine.reconcile(snapshot: &updated, at: currentNow)
+        self.snapshot = updated
+        LocalStateStore.shared.saveSnapshot(updated, at: currentNow)
+        if completed != nil {
+            SessionNotificationManager.shared.cancelAllSessionNotifications()
+        }
+    }
+
+    private func startTicker() {
+        tickerTask?.cancel()
+        tickerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self else { return }
+                self.tick()
+            }
+        }
+    }
+
+    private func tick() {
+        let currentNow = Date()
+        self.now = currentNow
+
+        // Poll shared store for browser extension blocked attempts & heartbeats
+        let disk = LocalStateStore.shared.loadSnapshot()
+        var merged = snapshot
+        merged.lastChromeHeartbeat = disk.lastChromeHeartbeat
+        merged.lastSafariHeartbeat = disk.lastSafariHeartbeat
+        let key = DailyStatistics.dateKey(for: currentNow)
+        if let diskStat = disk.dailyStats[key],
+           diskStat.blockedAttempts > (merged.dailyStats[key]?.blockedAttempts ?? 0) {
+            merged.dailyStats[key]?.blockedAttempts = diskStat.blockedAttempts
+            if var active = merged.activeSession {
+                active.blockedAttemptsDuringSession = max(
+                    active.blockedAttemptsDuringSession,
+                    disk.activeSession?.blockedAttemptsDuringSession ?? 0
+                )
+                merged.activeSession = active
+            }
+        }
+        snapshot = merged
+
+        if let active = snapshot.activeSession, active.isEnforcingBlock, currentNow >= active.targetEndDate {
+            reconcile(at: currentNow)
+            Task { await syncWithCloudKit() }
+        }
+    }
+}
