@@ -50,4 +50,61 @@ struct MarkdownTaskImporterTests {
         #expect(items[1].title == "Quick Quiz")
         #expect(items[1].preset == .short)
     }
+
+    @Test("Filters out schedule tables, times, codes, warnings, and placeholders from real-world notes")
+    func filtersNonTaskScheduleAndNoteLines() {
+        let md = """
+        # Semester & Weekly Plan
+
+        ## Exam Schedule
+        | Code | Course | Date | Room |
+        | --- | --- | --- | --- |
+        | 58210 | Software Engineering | 14:00–18:00 E146 | E146 |
+        | 58116 CS4 | Computer Security 4 | Thu 17 | TBD |
+
+        ## Weekend Plan
+        | Time | City | Plan |
+        | --- | --- | --- |
+        | 18:00 | Amsterdam | Nothing planned yet |
+        | 22:20 | Aachen | Train back |
+
+        ## Notes & Reminders
+        - Bring pen + paper
+        - ⚠️ CS4 presentation is Thu 17 or Fri 18. Exact slot not in my notes -> check it doesn't clash
+        > Remember to charge laptop before exam
+
+        ## Action Items
+        - [ ] Buy the gift (Douglas, Adalbertstr. 37)
+        - [ ] Bachelor certificate -> stu@fh-aachen.de before Wed 23 (if not done yet), otherwise no re-registration for the summer semester
+        - [ ] Prepare L2, L3, L5, L6, L7 + the Schichtblick case
+        - [x] Register for winter exam
+        """
+
+        let items = importer.parse(md)
+        #expect(items.count == 3)
+        #expect(items[0].title == "Buy the gift (Douglas, Adalbertstr. 37)")
+        #expect(items[0].preset == .short)
+
+        #expect(items[1].title.hasPrefix("Bachelor certificate -> stu@fh-aachen.de"))
+        #expect(items[1].preset == .short)
+
+        #expect(items[2].title == "Prepare L2, L3, L5, L6, L7 + the Schichtblick case")
+        #expect(items[2].preset == .deep)
+    }
+
+    @Test("Extracts task column instead of time column when table has both Time and Task headers")
+    func parsesTimeAndTaskTableUsingHeaders() {
+        let md = """
+        | Time | Task | Notes | Duration |
+        | --- | --- | --- | --- |
+        | 09:00 | Solve past paper 2024 | Focus on SQL joins | 90m |
+        | 14:00 | Nothing planned yet | Free | |
+        """
+
+        let items = importer.parse(md)
+        #expect(items.count == 1)
+        #expect(items[0].title == "Solve past paper 2024")
+        #expect(items[0].objective == "Focus on SQL joins")
+        #expect(items[0].preset == .deep)
+    }
 }

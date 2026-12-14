@@ -168,13 +168,26 @@ public struct ImportMarkdownTasksSheet: View {
     private var previewCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Detected Tasks (\(parsedItems.count))")
-                    .font(.subheadline.weight(.semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Detected Tasks (\(parsedItems.count))")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Reference tables, times, placeholders, and notes are filtered out.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
-                Toggle("Add to Today's Missions", isOn: $alsoCreateMissions)
-                    .font(.caption)
-                    .toggleStyle(.switch)
+                Button(selectedCount == parsedItems.count ? "Deselect All" : "Select All") {
+                    let selectAll = selectedCount != parsedItems.count
+                    for idx in parsedItems.indices {
+                        parsedItems[idx].isSelected = selectAll
+                    }
+                }
+                .font(.caption.weight(.medium))
             }
+
+            Toggle("Add to Today's Missions", isOn: $alsoCreateMissions)
+                .font(.caption)
+                .toggleStyle(.switch)
 
             ForEach($parsedItems) { $item in
                 HStack(spacing: 10) {

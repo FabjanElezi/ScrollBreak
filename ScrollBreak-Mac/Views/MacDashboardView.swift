@@ -60,7 +60,9 @@ struct MacDashboardView: View {
                         DailyMissionsCard(
                             missions: store.missionProgress,
                             onToggleCustomMission: { id in store.toggleCustomMission(id) },
-                            onAddMission: { title, kind, target in store.addDailyMission(title: title, kind: kind, targetValue: target) }
+                            onAddMission: { title, kind, target in store.addDailyMission(title: title, kind: kind, targetValue: target) },
+                            onDeleteMission: { id in store.deleteDailyMission(id) },
+                            onClearCustomMissions: { store.clearCustomMissions() }
                         )
                         extensionQuickStatusCard
                     }

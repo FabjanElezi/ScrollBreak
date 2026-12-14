@@ -7,6 +7,8 @@ public struct DailyMissionsCard: View {
     public let missions: [DailyMissionProgress]
     public let onToggleCustomMission: (UUID) -> Void
     public let onAddMission: (String, DailyMissionKind, Int) -> Void
+    public let onDeleteMission: ((UUID) -> Void)?
+    public let onClearCustomMissions: (() -> Void)?
 
     @State private var showAddSheet = false
     @State private var newTitle = ""
@@ -16,15 +18,23 @@ public struct DailyMissionsCard: View {
     public init(
         missions: [DailyMissionProgress],
         onToggleCustomMission: @escaping (UUID) -> Void,
-        onAddMission: @escaping (String, DailyMissionKind, Int) -> Void
+        onAddMission: @escaping (String, DailyMissionKind, Int) -> Void,
+        onDeleteMission: ((UUID) -> Void)? = nil,
+        onClearCustomMissions: (() -> Void)? = nil
     ) {
         self.missions = missions
         self.onToggleCustomMission = onToggleCustomMission
         self.onAddMission = onAddMission
+        self.onDeleteMission = onDeleteMission
+        self.onClearCustomMissions = onClearCustomMissions
     }
 
     private var completedCount: Int {
         missions.filter(\.isCompleted).count
+    }
+
+    private var hasCustomMissions: Bool {
+        missions.contains { $0.mission.kind == .customObjective }
     }
 
     public var body: some View {
@@ -38,6 +48,17 @@ public struct DailyMissionsCard: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                if hasCustomMissions, let onClearCustomMissions {
+                    Button {
+                        withAnimation(.smooth) {
+                            onClearCustomMissions()
+                        }
+                    } label: {
+                        Label("Clear Tasks", systemImage: "trash")
+                            .font(.caption.weight(.medium))
+                    }
+                    .liquidGlassSecondaryButton()
+                }
                 Button {
                     newTitle = ""
                     showAddSheet = true
@@ -86,14 +107,30 @@ public struct DailyMissionsCard: View {
 
                 Text(item.mission.title)
                     .font(.subheadline.weight(.medium))
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                     .strikethrough(item.isCompleted, color: .secondary)
                     .foregroundStyle(item.isCompleted ? .secondary : .primary)
 
-                Spacer()
+                Spacer(minLength: 8)
 
                 Text(progressLabel(item))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(item.isCompleted ? ScrollBreakTheme.activeGreen : .secondary)
+
+                if item.mission.kind == .customObjective, let onDeleteMission {
+                    Button {
+                        withAnimation(.smooth) {
+                            onDeleteMission(item.mission.id)
+                        }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Delete \(item.mission.title)")
+                }
             }
 
             GeometryReader { geo in

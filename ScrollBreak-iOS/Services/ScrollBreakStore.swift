@@ -150,6 +150,18 @@ public final class ScrollBreakStore {
         persistAndRefresh(updated)
     }
 
+    public func deleteDailyMission(_ id: UUID) {
+        var updated = snapshot
+        updated.dailyMissions.removeAll { $0.id == id }
+        persistAndRefresh(updated)
+    }
+
+    public func clearCustomMissions() {
+        var updated = snapshot
+        updated.dailyMissions.removeAll { $0.kind == .customObjective }
+        persistAndRefresh(updated)
+    }
+
     public func importParsedTasks(_ items: [ParsedStudyTaskItem], alsoCreateMissions: Bool) {
         guard !items.isEmpty else { return }
         var updated = snapshot
@@ -158,7 +170,9 @@ public final class ScrollBreakStore {
             if !updated.studyTasks.contains(where: { $0.title.caseInsensitiveCompare(task.title) == .orderedSame }) {
                 updated.studyTasks.insert(task, at: 0)
             }
-            if alsoCreateMissions {
+        }
+        if alsoCreateMissions {
+            for item in items {
                 let missionTitle = "\(item.title) (\(item.preset.title))"
                 if !updated.dailyMissions.contains(where: { $0.title.caseInsensitiveCompare(missionTitle) == .orderedSame }) {
                     updated.dailyMissions.append(
