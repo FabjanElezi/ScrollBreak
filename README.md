@@ -13,8 +13,8 @@ ScrollBreak is engineered to interrupt compulsive social media usage (such as In
 - **Dynamic Island & Live Activities**: Native `ActivityKit` Live Activities across Compact, Minimal, Expanded, and Lock Screen presentations using system-rendered date timers (`Text(timerInterval:...)`) and interactive App Intent controls (`TogglePauseLiveActivityIntent`).
 - **Home Screen & Lock Screen Widgets**: `WidgetKit` widgets (`systemSmall`, `systemMedium`, `accessoryCircular`, `accessoryRectangular`, `accessoryInline`) displaying daily focus progress, active session timers, and deep links (`scrollbreak://`).
 - **macOS Companion + Menu Bar + Browser Extensions**: Native macOS SwiftUI app and menu bar extra paired with a `declarativeNetRequest` **Safari Web Extension** (`ScrollBreakSafariExtension`) and a **Chrome Manifest V3 Extension** communicating over stdio via `ScrollBreakNativeHost`.
-- **Anti-Impulse & Focus Rituals**: Optional 5-minute exit cooldown, Strict Mode commitment periods, intentional scroll-intervention prompts, daily study missions, consistency heatmap analytics, and Markdown study-plan import (`MarkdownTaskImporter`).
-- **Local-First Architecture & iCloud Sync**: Shared persistence (`LocalStateStore`) using App Groups with Application Support fallback, paired with opportunistic CloudKit sync (`CloudKitSyncEngine`). Blocking never depends on network connectivity.
+- **Anti-Impulse & Focus Rituals**: Optional 5-minute exit cooldown, Strict Mode commitment periods, intentional scroll-intervention prompts, daily study missions with one-tap focus launch, consistency heatmap analytics, tactile iOS haptics, and context-aware Markdown task extraction (`MarkdownTaskImporter`).
+- **Local-First Architecture, iCloud & JSON Backup Transfer**: Shared persistence (`LocalStateStore`) using App Groups with Application Support fallback, opportunistic CloudKit sync (`CloudKitSyncEngine`), and portable JSON backup export/merge (`SnapshotTransferCodec`) across iPhone and Mac. Blocking never depends on network connectivity.
 
 ---
 
@@ -28,7 +28,7 @@ ScrollBreak/
 │       │   ├── Engine/                # FocusSessionEngine, AntiImpulsePolicy, ScheduleEvaluator, StatisticsAggregator, MarkdownTaskImporter
 │       │   ├── Models/                # FocusSession, FocusSchedule, BlockedDomainRule, StudyTask, DailyMission, DailyStatistics
 │       │   ├── Persistence/           # LocalStateStore (App Group + Application Support fallback)
-│       │   └── Sync/                  # CloudKitSyncEngine
+│       │   └── Sync/                  # CloudKitSyncEngine, SnapshotTransferCodec
 │       └── Tests/ScrollBreakCoreTests/# Swift Testing suite
 ├── SharedUI/                          # Reusable SwiftUI components, liquid-glass controls, timer ring, heatmap, ritual & intervention sheets
 ├── SharedIntents/                     # App Intents for Apple Shortcuts and interactive Live Activities
