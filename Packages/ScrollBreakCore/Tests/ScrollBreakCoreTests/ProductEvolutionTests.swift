@@ -105,4 +105,41 @@ struct ProductEvolutionTests {
         #expect(summary.heatmapDays[82].intensityLevel == 2) // 50/100 = 0.5 -> level 2
         #expect(summary.heatmapDays[81].intensityLevel == 4) // 120/100 >= 1.0 -> level 4
     }
+
+    @Test("Starting focus from custom mission matches task preset and marks completion on finish")
+    func missionToFocusRoundTrip() throws {
+        let start = makeDate(year: 2026, month: 12, day: 14, hour: 10, minute: 0)
+        var snapshot = SharedStateSnapshot()
+        let studyTask = StudyTask(
+            title: "Schichtblick Case",
+            defaultPreset: .deep,
+            defaultObjective: "Finish strategic analysis"
+        )
+        let mission = DailyMission(
+            title: "Schichtblick Case (90 min)",
+            kind: .customObjective,
+            targetValue: 1
+        )
+        snapshot.studyTasks.append(studyTask)
+        snapshot.dailyMissions.append(mission)
+
+        let engine = FocusSessionEngine()
+        let params = engine.focusParameters(for: mission, savedTasks: snapshot.studyTasks)
+        #expect(params.title == "Schichtblick Case")
+        #expect(params.preset == .deep)
+        #expect(params.objective == "Finish strategic analysis")
+
+        try engine.startSession(
+            in: &snapshot,
+            preset: params.preset,
+            title: params.title,
+            taskTitle: params.title,
+            objective: params.objective,
+            at: start
+        )
+        let finished = engine.reconcile(snapshot: &snapshot, at: start.addingTimeInterval(95 * 60))
+        #expect(finished?.status == .completed)
+        let updatedMission = snapshot.dailyMissions.first(where: { $0.id == mission.id })
+        #expect(updatedMission?.manualCompletedDateKey == DailyStatistics.dateKey(for: start.addingTimeInterval(90 * 60)))
+    }
 }

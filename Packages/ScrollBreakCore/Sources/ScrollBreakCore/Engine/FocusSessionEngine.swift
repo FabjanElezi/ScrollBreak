@@ -207,7 +207,56 @@ public struct FocusSessionEngine: Sendable {
             completed: true,
             date: session.targetEndDate
         )
+        markMatchingCustomMissionCompleted(in: &snapshot, for: session, at: session.targetEndDate)
         return session
+    }
+
+    private func markMatchingCustomMissionCompleted(
+        in snapshot: inout SharedStateSnapshot,
+        for session: FocusSession,
+        at date: Date,
+        calendar: Calendar = .current
+    ) {
+        let candidate = (session.taskTitle ?? session.title)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+        guard !candidate.isEmpty, candidate != "study focus" else { return }
+
+        let dayKey = DailyStatistics.dateKey(for: date, calendar: calendar)
+        for index in snapshot.dailyMissions.indices where snapshot.dailyMissions[index].kind == .customObjective {
+            let missionTitle = snapshot.dailyMissions[index].title.lowercased()
+            if missionTitle == candidate || missionTitle.hasPrefix("\(candidate) (") {
+                snapshot.dailyMissions[index].manualCompletedDateKey = dayKey
+                snapshot.dailyMissions[index].updatedAt = date
+            }
+        }
+    }
+
+    /// Extracts task title, preset, and optional saved objective from a custom DailyMission row.
+    public func focusParameters(
+        for mission: DailyMission,
+        savedTasks: [StudyTask]
+    ) -> (title: String, preset: SessionPreset, objective: String?) {
+        var cleanTitle = mission.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        var detectedPreset: SessionPreset = .medium
+
+        for preset in SessionPreset.allCases {
+            let suffix = " (\(preset.title))"
+            if cleanTitle.hasSuffix(suffix) {
+                cleanTitle.removeLast(suffix.count)
+                detectedPreset = preset
+                break
+            }
+        }
+
+        let matchedTask = savedTasks.first {
+            $0.title.caseInsensitiveCompare(cleanTitle) == .orderedSame
+        }
+        return (
+            title: matchedTask?.title ?? cleanTitle,
+            preset: matchedTask?.defaultPreset ?? detectedPreset,
+            objective: matchedTask?.defaultObjective
+        )
     }
 
     /// Records an anti-doomscrolling intervention ("I want to scroll") and whether the user chose to return to studying.

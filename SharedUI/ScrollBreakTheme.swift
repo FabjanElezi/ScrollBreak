@@ -1,5 +1,8 @@
 import ScrollBreakCore
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// Restrained, dark-mode-first visual system with Apple Liquid Glass support.
 public enum ScrollBreakTheme {
@@ -125,5 +128,33 @@ public struct ScrollBreakCardModifier: ViewModifier {
 public extension View {
     func scrollBreakCard(padding: CGFloat = 18, cornerRadius: CGFloat = 20) -> some View {
         modifier(ScrollBreakCardModifier(padding: padding, cornerRadius: cornerRadius))
+    }
+}
+
+/// Tactile native haptics for focus session transitions on iPhone.
+@MainActor
+public enum ScrollBreakHaptics {
+    public static func sessionStarted() {
+        #if os(iOS)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        #endif
+    }
+
+    public static func lightTap() {
+        #if os(iOS)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        #endif
+    }
+
+    public static func success() {
+        #if os(iOS)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        #endif
+    }
+
+    public static func warning() {
+        #if os(iOS)
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        #endif
     }
 }

@@ -92,6 +92,7 @@ struct RootTabView: View {
                         : "No apps selected yet. Tap Edit to pick Instagram or TikTok."),
                 onConfigureBlocking: { selectedTab = .blocking },
                 onSaveNewTask: { task in store.saveStudyTask(task) },
+                onDeleteTask: { id in store.deleteStudyTask(id) },
                 onStart: { preset, taskTitle, objective, strict in
                     store.startFocusSession(
                         preset: preset,

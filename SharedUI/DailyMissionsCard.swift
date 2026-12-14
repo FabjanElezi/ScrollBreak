@@ -9,6 +9,7 @@ public struct DailyMissionsCard: View {
     public let onAddMission: (String, DailyMissionKind, Int) -> Void
     public let onDeleteMission: ((UUID) -> Void)?
     public let onClearCustomMissions: (() -> Void)?
+    public let onStartMissionFocus: ((DailyMission) -> Void)?
 
     @State private var showAddSheet = false
     @State private var newTitle = ""
@@ -20,13 +21,15 @@ public struct DailyMissionsCard: View {
         onToggleCustomMission: @escaping (UUID) -> Void,
         onAddMission: @escaping (String, DailyMissionKind, Int) -> Void,
         onDeleteMission: ((UUID) -> Void)? = nil,
-        onClearCustomMissions: (() -> Void)? = nil
+        onClearCustomMissions: (() -> Void)? = nil,
+        onStartMissionFocus: ((DailyMission) -> Void)? = nil
     ) {
         self.missions = missions
         self.onToggleCustomMission = onToggleCustomMission
         self.onAddMission = onAddMission
         self.onDeleteMission = onDeleteMission
         self.onClearCustomMissions = onClearCustomMissions
+        self.onStartMissionFocus = onStartMissionFocus
     }
 
     private var completedCount: Int {
@@ -117,6 +120,20 @@ public struct DailyMissionsCard: View {
                 Text(progressLabel(item))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(item.isCompleted ? ScrollBreakTheme.activeGreen : .secondary)
+
+                if item.mission.kind == .customObjective && !item.isCompleted, let onStartMissionFocus {
+                    Button {
+                        withAnimation(.smooth) {
+                            onStartMissionFocus(item.mission)
+                        }
+                    } label: {
+                        Image(systemName: "play.circle.fill")
+                            .font(.subheadline)
+                            .foregroundStyle(ScrollBreakTheme.accent)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Start focus for \(item.mission.title)")
+                }
 
                 if item.mission.kind == .customObjective, let onDeleteMission {
                     Button {

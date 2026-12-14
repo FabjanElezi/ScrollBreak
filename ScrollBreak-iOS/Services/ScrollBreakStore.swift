@@ -122,15 +122,40 @@ public final class ScrollBreakStore {
                 sessionTitle: session.title,
                 enabled: updated.preferences.notificationsEnabled
             )
+            ScrollBreakHaptics.sessionStarted()
         } catch {
             lastActionError = error.localizedDescription
+            ScrollBreakHaptics.warning()
         }
+    }
+
+    @discardableResult
+    public func startFocusSession(forMission mission: DailyMission) -> Bool {
+        if activeSession != nil {
+            lastActionError = "A focus session is already running."
+            ScrollBreakHaptics.warning()
+            return false
+        }
+        let params = engine.focusParameters(for: mission, savedTasks: snapshot.studyTasks)
+        startFocusSession(
+            preset: params.preset,
+            strictMode: snapshot.preferences.strictModeDefault,
+            title: params.title,
+            taskTitle: params.title,
+            objective: params.objective
+        )
+        return lastActionError == nil
     }
 
     public func recordIntervention(returnedToStudy: Bool) {
         var updated = snapshot
         engine.recordIntervention(in: &updated, returnedToStudy: returnedToStudy, at: Date())
         persistAndRefresh(updated)
+        if returnedToStudy {
+            ScrollBreakHaptics.success()
+        } else {
+            ScrollBreakHaptics.lightTap()
+        }
     }
 
     public func saveStudyTask(_ task: StudyTask) {
@@ -140,6 +165,12 @@ public final class ScrollBreakStore {
         } else {
             updated.studyTasks.insert(task, at: 0)
         }
+        persistAndRefresh(updated)
+    }
+
+    public func deleteStudyTask(_ id: UUID) {
+        var updated = snapshot
+        updated.studyTasks.removeAll { $0.id == id }
         persistAndRefresh(updated)
     }
 
@@ -203,8 +234,10 @@ public final class ScrollBreakStore {
             try engine.pauseSession(in: &updated, at: Date())
             persistAndRefresh(updated)
             SessionNotificationManager.shared.cancelAllSessionNotifications()
+            ScrollBreakHaptics.lightTap()
         } catch {
             lastActionError = error.localizedDescription
+            ScrollBreakHaptics.warning()
         }
     }
 
@@ -221,8 +254,10 @@ public final class ScrollBreakStore {
                     enabled: updated.preferences.notificationsEnabled
                 )
             }
+            ScrollBreakHaptics.lightTap()
         } catch {
             lastActionError = error.localizedDescription
+            ScrollBreakHaptics.warning()
         }
     }
 
@@ -238,8 +273,10 @@ public final class ScrollBreakStore {
                     enabled: updated.preferences.notificationsEnabled
                 )
             }
+            ScrollBreakHaptics.lightTap()
         } catch {
             lastActionError = error.localizedDescription
+            ScrollBreakHaptics.warning()
         }
     }
 
@@ -249,8 +286,10 @@ public final class ScrollBreakStore {
             var updated = snapshot
             try engine.cancelCooldown(in: &updated, at: Date())
             persistAndRefresh(updated)
+            ScrollBreakHaptics.success()
         } catch {
             lastActionError = error.localizedDescription
+            ScrollBreakHaptics.warning()
         }
     }
 
@@ -261,6 +300,7 @@ public final class ScrollBreakStore {
             _ = try engine.confirmEarlyEnd(in: &updated, at: Date())
             persistAndRefresh(updated)
             SessionNotificationManager.shared.cancelAllSessionNotifications()
+            ScrollBreakHaptics.warning()
             Task { await syncWithCloudKit() }
         } catch {
             lastActionError = error.localizedDescription
@@ -376,6 +416,7 @@ public final class ScrollBreakStore {
         LiveActivityManager.shared.reloadHomeWidgets()
         if completed != nil {
             SessionNotificationManager.shared.cancelAllSessionNotifications()
+            ScrollBreakHaptics.success()
             Task { await syncWithCloudKit() }
         } else if let active = updated.activeSession, active.status == .active || active.status == .cooldownPending {
             SessionNotificationManager.shared.scheduleSessionCompletion(

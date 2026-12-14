@@ -110,6 +110,29 @@ public final class MacScrollBreakStore {
         persist(updated)
     }
 
+    public func deleteStudyTask(_ id: UUID) {
+        var updated = snapshot
+        updated.studyTasks.removeAll { $0.id == id }
+        persist(updated)
+    }
+
+    @discardableResult
+    public func startFocusSession(forMission mission: DailyMission) -> Bool {
+        if activeSession != nil {
+            lastActionError = "A focus session is already running."
+            return false
+        }
+        let params = engine.focusParameters(for: mission, savedTasks: snapshot.studyTasks)
+        startFocusSession(
+            preset: params.preset,
+            strictMode: snapshot.preferences.strictModeDefault,
+            title: params.title,
+            taskTitle: params.title,
+            objective: params.objective
+        )
+        return lastActionError == nil
+    }
+
     public func toggleCustomMission(_ id: UUID) {
         let todayKey = DailyStatistics.dateKey(for: Date())
         var updated = snapshot

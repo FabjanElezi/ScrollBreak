@@ -30,7 +30,12 @@ struct DashboardView: View {
                         onToggleCustomMission: { id in store.toggleCustomMission(id) },
                         onAddMission: { title, kind, target in store.addDailyMission(title: title, kind: kind, targetValue: target) },
                         onDeleteMission: { id in store.deleteDailyMission(id) },
-                        onClearCustomMissions: { store.clearCustomMissions() }
+                        onClearCustomMissions: { store.clearCustomMissions() },
+                        onStartMissionFocus: { mission in
+                            if store.startFocusSession(forMission: mission) {
+                                openFocusTab()
+                            }
+                        }
                     )
                     if let next = store.nextScheduledWindow, !store.isBlockingActive {
                         nextScheduleBanner(schedule: next.schedule, startDate: next.startDate)
@@ -82,6 +87,7 @@ struct DashboardView: View {
                             : "No apps selected yet. Tap Edit to pick Instagram or TikTok."),
                     onConfigureBlocking: { openBlockingTab() },
                     onSaveNewTask: { task in store.saveStudyTask(task) },
+                    onDeleteTask: { id in store.deleteStudyTask(id) },
                     onStart: { preset, taskTitle, objective, strict in
                         store.startFocusSession(
                             preset: preset,
