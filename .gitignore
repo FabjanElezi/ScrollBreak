@@ -1,0 +1,11 @@
+.DS_Store
+DerivedData/
+.build/
+Packages/ScrollBreakCore/.build/
+Packages/ScrollBreakCore/.swiftpm/
+ScrollBreak.xcodeproj/project.xcworkspace/xcuserdata/
+ScrollBreak.xcodeproj/xcuserdata/
+*.xcuserstate
+*.ipa
+*.dSYM
+*.dSYM.zip
