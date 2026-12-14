@@ -1,0 +1,64 @@
+import Foundation
+import UserNotifications
+
+/// Schedules local completion and cooldown notifications on iOS and macOS.
+@MainActor
+public final class SessionNotificationManager {
+    public static let shared = SessionNotificationManager()
+
+    private enum NotificationID {
+        static let sessionComplete = "scrollbreak.session.complete"
+        static let cooldownReady = "scrollbreak.cooldown.ready"
+    }
+
+    private init() {}
+
+    public func requestAuthorizationIfNeeded() async {
+        let center = UNUserNotificationCenter.current()
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .notDetermined else { return }
+        _ = try? await center.requestAuthorization(options: [.alert, .sound])
+    }
+
+    public func scheduleSessionCompletion(at endDate: Date, sessionTitle: String, enabled: Bool) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [NotificationID.sessionComplete])
+
+        guard enabled else { return }
+        let interval = endDate.timeIntervalSinceNow
+        guard interval > 2 else { return }
+
+        let content = UNMutableNotificationContent()
+        content.title = "Focus Session Complete"
+        content.body = "\(sessionTitle) finished. Distracting apps and sites are now unblocked."
+        content.sound = .default
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+        let request = UNNotificationRequest(identifier: NotificationID.sessionComplete, content: content, trigger: trigger)
+        center.add(request)
+    }
+
+    public func scheduleCooldownReady(at expiresAt: Date, enabled: Bool) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [NotificationID.cooldownReady])
+
+        guard enabled else { return }
+        let interval = expiresAt.timeIntervalSinceNow
+        guard interval > 2 else { return }
+
+        let content = UNMutableNotificationContent()
+        content.title = "Cooldown Finished"
+        content.body = "If you still want to end your focus session early, you can now confirm in ScrollBreak."
+        content.sound = .default
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+        let request = UNNotificationRequest(identifier: NotificationID.cooldownReady, content: content, trigger: trigger)
+        center.add(request)
+    }
+
+    public func cancelAllSessionNotifications() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: [NotificationID.sessionComplete, NotificationID.cooldownReady]
+        )
+    }
+}
