@@ -1,0 +1,2643 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		BB6710A4A067A815F2CF35E7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/ScrollBreakTheme.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakTheme.swift";
+		};
+		00E9D44AF02C5C60C68CE338 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/LiquidGlassControls.swift";
+			sourceTree = "<group>";
+			name = "LiquidGlassControls.swift";
+		};
+		BDB195F288A76E028405F740 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/FocusRingView.swift";
+			sourceTree = "<group>";
+			name = "FocusRingView.swift";
+		};
+		EE183DCBFB4F02E09FB3A66A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/SessionNotificationManager.swift";
+			sourceTree = "<group>";
+			name = "SessionNotificationManager.swift";
+		};
+		E3330915F79C33590F862CAD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/FocusHeatmapView.swift";
+			sourceTree = "<group>";
+			name = "FocusHeatmapView.swift";
+		};
+		566EAC66DF06810E65B5C757 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/DailyMissionsCard.swift";
+			sourceTree = "<group>";
+			name = "DailyMissionsCard.swift";
+		};
+		558D84746E21B1AFDA12DF7C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/FocusRitualSheet.swift";
+			sourceTree = "<group>";
+			name = "FocusRitualSheet.swift";
+		};
+		4693ED91F709D3ED1322299B = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/ScrollInterventionSheet.swift";
+			sourceTree = "<group>";
+			name = "ScrollInterventionSheet.swift";
+		};
+		6F808ECC818D7FB6F23AC5F6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedUI/ImportMarkdownTasksSheet.swift";
+			sourceTree = "<group>";
+			name = "ImportMarkdownTasksSheet.swift";
+		};
+		72EDC3AE26F8718001A7C9CE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedIntents/ScrollBreakAppIntents.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakAppIntents.swift";
+		};
+		DC495596F6241DA85863761C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "SharedIntents/ScrollBreakLiveActivityIntents.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakLiveActivityIntents.swift";
+		};
+		872B9B98078BECA6DB3AD324 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/App/ScrollBreakApp.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakApp.swift";
+		};
+		81BFDBE42873D67A2C629103 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Services/ScreenTimeManager.swift";
+			sourceTree = "<group>";
+			name = "ScreenTimeManager.swift";
+		};
+		B06AC0D4B2253E757862898E = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Services/LiveActivityManager.swift";
+			sourceTree = "<group>";
+			name = "LiveActivityManager.swift";
+		};
+		FB89BDD690530434714B38EA = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Services/ScrollBreakStore.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakStore.swift";
+		};
+		04005A4BDCFEAF59B9F190A5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Views/RootTabView.swift";
+			sourceTree = "<group>";
+			name = "RootTabView.swift";
+		};
+		FE5E84F0109AFDDD114892C2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Views/DashboardView.swift";
+			sourceTree = "<group>";
+			name = "DashboardView.swift";
+		};
+		F02932DC5488E58FAA6DDAE8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Views/FocusSessionView.swift";
+			sourceTree = "<group>";
+			name = "FocusSessionView.swift";
+		};
+		409E64D3D0789006D698E4CF = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Views/AppBlockingView.swift";
+			sourceTree = "<group>";
+			name = "AppBlockingView.swift";
+		};
+		EF5B79F11E2ADC675099EAA1 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Views/ScheduleView.swift";
+			sourceTree = "<group>";
+			name = "ScheduleView.swift";
+		};
+		C520203C6C67A2F59A8A654C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Views/StatisticsView.swift";
+			sourceTree = "<group>";
+			name = "StatisticsView.swift";
+		};
+		DB7D997AF52E13B201C92AC3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Views/SettingsSheetView.swift";
+			sourceTree = "<group>";
+			name = "SettingsSheetView.swift";
+		};
+		CAEAE332A66B8D3CFA19474E = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakWidgetsBundle.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakWidgetsBundle.swift";
+		};
+		A57A4D4FEE3A2D5FA1BED505 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakLiveActivity.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakLiveActivity.swift";
+		};
+		35F584BADFBC78150C82B109 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakHomeWidget.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakHomeWidget.swift";
+		};
+		9D6E31A9B76B9382A33C58AC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Extensions/ShieldConfiguration/ShieldConfigurationExtension.swift";
+			sourceTree = "<group>";
+			name = "ShieldConfigurationExtension.swift";
+		};
+		0F2A1B208EA8DDE88D4F64C4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Extensions/ShieldAction/ShieldActionExtension.swift";
+			sourceTree = "<group>";
+			name = "ShieldActionExtension.swift";
+		};
+		9CB71EDEA4F1DA88A8C239C8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-iOS/Extensions/DeviceActivityMonitor/DeviceActivityMonitorExtension.swift";
+			sourceTree = "<group>";
+			name = "DeviceActivityMonitorExtension.swift";
+		};
+		80A7D3CB143AA960DB913EB8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/App/ScrollBreakMacApp.swift";
+			sourceTree = "<group>";
+			name = "ScrollBreakMacApp.swift";
+		};
+		5B7CE2A7F9B6A40A51C78480 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Services/BrowserExtensionService.swift";
+			sourceTree = "<group>";
+			name = "BrowserExtensionService.swift";
+		};
+		6A1EA3E4FBD17D3BB74D9550 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.c.objc";
+			path = "ScrollBreak-Mac/Services/SafariExtensionBridge.m";
+			sourceTree = "<group>";
+			name = "SafariExtensionBridge.m";
+		};
+		67025033241F273401F2A9FD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Services/MacScrollBreakStore.swift";
+			sourceTree = "<group>";
+			name = "MacScrollBreakStore.swift";
+		};
+		84821D610EFC933C6D7218D0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Views/MacRootView.swift";
+			sourceTree = "<group>";
+			name = "MacRootView.swift";
+		};
+		21E22E0F0B122B75FEB32F07 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Views/MacDashboardView.swift";
+			sourceTree = "<group>";
+			name = "MacDashboardView.swift";
+		};
+		DB6B8BAA8C6211B3A6990027 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Views/MacFocusSessionView.swift";
+			sourceTree = "<group>";
+			name = "MacFocusSessionView.swift";
+		};
+		F20C1306AEB30AB8BBCB7D3A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Views/MacWebsiteBlockingView.swift";
+			sourceTree = "<group>";
+			name = "MacWebsiteBlockingView.swift";
+		};
+		FC4668D3CAFE8CFAC794439A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Views/MacScheduleView.swift";
+			sourceTree = "<group>";
+			name = "MacScheduleView.swift";
+		};
+		D8E00515D501E490A6DA1BDE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Views/MacStatisticsView.swift";
+			sourceTree = "<group>";
+			name = "MacStatisticsView.swift";
+		};
+		BD5C030E3E13B4E17D5435EA = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Views/MacSettingsView.swift";
+			sourceTree = "<group>";
+			name = "MacSettingsView.swift";
+		};
+		A360C6D33A1DD66973CD42C2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Views/MacMenuBarView.swift";
+			sourceTree = "<group>";
+			name = "MacMenuBarView.swift";
+		};
+		80F8A71049C104ABA9569AF6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/Extensions/SafariExtension/SafariWebExtensionHandler.swift";
+			sourceTree = "<group>";
+			name = "SafariWebExtensionHandler.swift";
+		};
+		9D1337C9FFE7CD5454E46AD2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "ScrollBreak-Mac/NativeHost/main.swift";
+			sourceTree = "<group>";
+			name = "main.swift";
+		};
+		1718F278A93DFF7D781DCBC9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.json";
+			path = "BrowserExtensions/WebExtension/manifest.json";
+			sourceTree = "<group>";
+			name = "manifest.json";
+		};
+		4547819CA2AB0CEF67B4BBF8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.javascript";
+			path = "BrowserExtensions/WebExtension/background.js";
+			sourceTree = "<group>";
+			name = "background.js";
+		};
+		EFE4EB1BA1336C46B3D6189B = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.html";
+			path = "BrowserExtensions/WebExtension/blocked.html";
+			sourceTree = "<group>";
+			name = "blocked.html";
+		};
+		3EA2819D10427F886014D88C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.javascript";
+			path = "BrowserExtensions/WebExtension/blocked.js";
+			sourceTree = "<group>";
+			name = "blocked.js";
+		};
+		000082F84B1DE2445B5ECA84 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.html";
+			path = "BrowserExtensions/WebExtension/popup.html";
+			sourceTree = "<group>";
+			name = "popup.html";
+		};
+		307D740A3C331E8A11479B6A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.javascript";
+			path = "BrowserExtensions/WebExtension/popup.js";
+			sourceTree = "<group>";
+			name = "popup.js";
+		};
+		FEB0436C8A12854D7EF3B954 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.css";
+			path = "BrowserExtensions/WebExtension/styles.css";
+			sourceTree = "<group>";
+			name = "styles.css";
+		};
+		24DF83D0F972FC5C49BC1256 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = "BrowserExtensions/WebExtension/images";
+			sourceTree = "<group>";
+			name = images;
+		};
+		26E324C247CD8E4744ABE1DC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "ScrollBreak-iOS/Resources/Info.plist";
+			sourceTree = "<group>";
+			name = "Info.plist";
+		};
+		C5A01544DC53326989704F5F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-iOS/Resources/ScrollBreak.entitlements";
+			sourceTree = "<group>";
+			name = "ScrollBreak.entitlements";
+		};
+		CE7D0FF11579A55CC867CE1C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-iOS/Resources/ScrollBreakFree.entitlements";
+			sourceTree = "<group>";
+			name = "ScrollBreakFree.entitlements";
+		};
+		FC6E3A7DB93380B26C2B3390 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "folder.assetcatalog";
+			path = "ScrollBreak-iOS/Resources/Assets.xcassets";
+			sourceTree = "<group>";
+			name = "Assets.xcassets";
+		};
+		9A5428F9AFF0348239B66B5A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "ScrollBreak-iOS/Extensions/ShieldConfiguration/Info.plist";
+			sourceTree = "<group>";
+			name = "Info.plist";
+		};
+		2E60724AAD840738AF857002 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-iOS/Extensions/ShieldConfiguration/ShieldConfiguration.entitlements";
+			sourceTree = "<group>";
+			name = "ShieldConfiguration.entitlements";
+		};
+		502852BE2D5C5568D66870F1 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "ScrollBreak-iOS/Extensions/ShieldAction/Info.plist";
+			sourceTree = "<group>";
+			name = "Info.plist";
+		};
+		8972466A3ECAF33566844092 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-iOS/Extensions/ShieldAction/ShieldAction.entitlements";
+			sourceTree = "<group>";
+			name = "ShieldAction.entitlements";
+		};
+		7D24570EBE01969128938DD3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "ScrollBreak-iOS/Extensions/DeviceActivityMonitor/Info.plist";
+			sourceTree = "<group>";
+			name = "Info.plist";
+		};
+		4C46607438FB8710FE0CB285 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-iOS/Extensions/DeviceActivityMonitor/DeviceActivityMonitor.entitlements";
+			sourceTree = "<group>";
+			name = "DeviceActivityMonitor.entitlements";
+		};
+		B4A03CB357F821A636870948 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "ScrollBreak-iOS/Extensions/Widgets/Info.plist";
+			sourceTree = "<group>";
+			name = "Info.plist";
+		};
+		FA4DF9754A075B61C4C75B86 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakWidgets.entitlements";
+			sourceTree = "<group>";
+			name = "ScrollBreakWidgets.entitlements";
+		};
+		E2608431DCB5F92DEC60A92A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakFreeWidgets.entitlements";
+			sourceTree = "<group>";
+			name = "ScrollBreakFreeWidgets.entitlements";
+		};
+		96A925386949C97DA25FDC8E = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "ScrollBreak-Mac/Resources/Info.plist";
+			sourceTree = "<group>";
+			name = "Info.plist";
+		};
+		36DB4D4BAA9BAC3B1E8C2E10 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-Mac/Resources/ScrollBreakMac.entitlements";
+			sourceTree = "<group>";
+			name = "ScrollBreakMac.entitlements";
+		};
+		E230687A23D1BCD50869BFDF = {
+			isa = PBXFileReference;
+			lastKnownFileType = "folder.assetcatalog";
+			path = "ScrollBreak-Mac/Resources/Assets.xcassets";
+			sourceTree = "<group>";
+			name = "Assets.xcassets";
+		};
+		482D5DB0ABA076E473474F1F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "ScrollBreak-Mac/Extensions/SafariExtension/Info.plist";
+			sourceTree = "<group>";
+			name = "Info.plist";
+		};
+		8E5650702274B84723B0C26C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.entitlements";
+			path = "ScrollBreak-Mac/Extensions/SafariExtension/SafariExtension.entitlements";
+			sourceTree = "<group>";
+			name = "SafariExtension.entitlements";
+		};
+		31E2ACB44AC6D79AD8D87B6D = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = "BrowserExtensions/ChromeExtension";
+			sourceTree = "<group>";
+			name = ChromeExtension;
+		};
+		3070879AA7AC6FA9442338D5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.application";
+			path = "ScrollBreak.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		BA44445CFD4BBE46AF8FF013 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.app-extension";
+			path = "ScrollBreakShieldConfiguration.appex";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		0944DE6A280244C1AC117DAE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.app-extension";
+			path = "ScrollBreakShieldAction.appex";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		20C4AD9F45CD26D9B2D699AC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.app-extension";
+			path = "ScrollBreakDeviceActivityMonitor.appex";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		108818185526A04DD903CE88 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.app-extension";
+			path = "ScrollBreakWidgets.appex";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		4FF1CDCAD7163FD63334AEC8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.application";
+			path = "ScrollBreakFree.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		76841863FF52F51841117C6A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.app-extension";
+			path = "ScrollBreakFreeWidgets.appex";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		754B02C992A51178E3E9B4E1 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.application";
+			path = "ScrollBreakMac.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		5EF87EE8358289E860D68305 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.app-extension";
+			path = "ScrollBreakSafariExtension.appex";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		06DFA4FE40A8D322C3BC27E7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "compiled.mach-o.executable";
+			path = ScrollBreakNativeHost;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C4E1BA22244072B6948DC015 = {
+			isa = PBXGroup;
+			children = (
+				3070879AA7AC6FA9442338D5,
+				BA44445CFD4BBE46AF8FF013,
+				0944DE6A280244C1AC117DAE,
+				20C4AD9F45CD26D9B2D699AC,
+				108818185526A04DD903CE88,
+				4FF1CDCAD7163FD63334AEC8,
+				76841863FF52F51841117C6A,
+				754B02C992A51178E3E9B4E1,
+				5EF87EE8358289E860D68305,
+				06DFA4FE40A8D322C3BC27E7,
+			);
+			sourceTree = "<group>";
+			name = Products;
+		};
+		2C79C38607F63C0CF2B1C677 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "Packages/ScrollBreakCore";
+		};
+		467C34EB201FBB4535D06EC2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/FamilyControls.framework";
+			sourceTree = SDKROOT;
+			name = "FamilyControls.framework";
+		};
+		987A9897251C9F0696B7236B = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/ManagedSettings.framework";
+			sourceTree = SDKROOT;
+			name = "ManagedSettings.framework";
+		};
+		4C90F8C60168FE58AC85DD19 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/ManagedSettingsUI.framework";
+			sourceTree = SDKROOT;
+			name = "ManagedSettingsUI.framework";
+		};
+		B286D01F9FD1F824036FC2F3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/DeviceActivity.framework";
+			sourceTree = SDKROOT;
+			name = "DeviceActivity.framework";
+		};
+		8F7582AE7452BB884C2D63AE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/SafariServices.framework";
+			sourceTree = SDKROOT;
+			name = "SafariServices.framework";
+		};
+		5672D84C7F6A55B6DF2EE5AD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/Charts.framework";
+			sourceTree = SDKROOT;
+			name = "Charts.framework";
+		};
+		316DEE0FDF73FF7468384F1D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/CloudKit.framework";
+			sourceTree = SDKROOT;
+			name = "CloudKit.framework";
+		};
+		C90466F381744E3573B81597 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/ActivityKit.framework";
+			sourceTree = SDKROOT;
+			name = "ActivityKit.framework";
+		};
+		738B5B46C955CD1753F7DAA4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/WidgetKit.framework";
+			sourceTree = SDKROOT;
+			name = "WidgetKit.framework";
+		};
+		4EB8299A8E13772D13625888 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/AppIntents.framework";
+			sourceTree = SDKROOT;
+			name = "AppIntents.framework";
+		};
+		B5F8C239DB343219E528CAC2 = {
+			isa = PBXGroup;
+			children = (
+				467C34EB201FBB4535D06EC2,
+				987A9897251C9F0696B7236B,
+				4C90F8C60168FE58AC85DD19,
+				B286D01F9FD1F824036FC2F3,
+				8F7582AE7452BB884C2D63AE,
+				5672D84C7F6A55B6DF2EE5AD,
+				316DEE0FDF73FF7468384F1D,
+				C90466F381744E3573B81597,
+				738B5B46C955CD1753F7DAA4,
+				4EB8299A8E13772D13625888,
+			);
+			sourceTree = "<group>";
+			name = Frameworks;
+		};
+		7C8B46E1BE0338B0F04EEC14 = {
+			isa = PBXGroup;
+			children = (
+				BB6710A4A067A815F2CF35E7,
+				00E9D44AF02C5C60C68CE338,
+				BDB195F288A76E028405F740,
+				EE183DCBFB4F02E09FB3A66A,
+				E3330915F79C33590F862CAD,
+				566EAC66DF06810E65B5C757,
+				558D84746E21B1AFDA12DF7C,
+				4693ED91F709D3ED1322299B,
+				6F808ECC818D7FB6F23AC5F6,
+				72EDC3AE26F8718001A7C9CE,
+				DC495596F6241DA85863761C,
+				872B9B98078BECA6DB3AD324,
+				81BFDBE42873D67A2C629103,
+				B06AC0D4B2253E757862898E,
+				FB89BDD690530434714B38EA,
+				04005A4BDCFEAF59B9F190A5,
+				FE5E84F0109AFDDD114892C2,
+				F02932DC5488E58FAA6DDAE8,
+				409E64D3D0789006D698E4CF,
+				EF5B79F11E2ADC675099EAA1,
+				C520203C6C67A2F59A8A654C,
+				DB7D997AF52E13B201C92AC3,
+				CAEAE332A66B8D3CFA19474E,
+				A57A4D4FEE3A2D5FA1BED505,
+				35F584BADFBC78150C82B109,
+				9D6E31A9B76B9382A33C58AC,
+				0F2A1B208EA8DDE88D4F64C4,
+				9CB71EDEA4F1DA88A8C239C8,
+				80A7D3CB143AA960DB913EB8,
+				5B7CE2A7F9B6A40A51C78480,
+				6A1EA3E4FBD17D3BB74D9550,
+				67025033241F273401F2A9FD,
+				84821D610EFC933C6D7218D0,
+				21E22E0F0B122B75FEB32F07,
+				DB6B8BAA8C6211B3A6990027,
+				F20C1306AEB30AB8BBCB7D3A,
+				FC4668D3CAFE8CFAC794439A,
+				D8E00515D501E490A6DA1BDE,
+				BD5C030E3E13B4E17D5435EA,
+				A360C6D33A1DD66973CD42C2,
+				80F8A71049C104ABA9569AF6,
+				9D1337C9FFE7CD5454E46AD2,
+				1718F278A93DFF7D781DCBC9,
+				4547819CA2AB0CEF67B4BBF8,
+				EFE4EB1BA1336C46B3D6189B,
+				3EA2819D10427F886014D88C,
+				000082F84B1DE2445B5ECA84,
+				307D740A3C331E8A11479B6A,
+				FEB0436C8A12854D7EF3B954,
+				24DF83D0F972FC5C49BC1256,
+				26E324C247CD8E4744ABE1DC,
+				C5A01544DC53326989704F5F,
+				CE7D0FF11579A55CC867CE1C,
+				FC6E3A7DB93380B26C2B3390,
+				9A5428F9AFF0348239B66B5A,
+				2E60724AAD840738AF857002,
+				502852BE2D5C5568D66870F1,
+				8972466A3ECAF33566844092,
+				7D24570EBE01969128938DD3,
+				4C46607438FB8710FE0CB285,
+				B4A03CB357F821A636870948,
+				FA4DF9754A075B61C4C75B86,
+				E2608431DCB5F92DEC60A92A,
+				96A925386949C97DA25FDC8E,
+				36DB4D4BAA9BAC3B1E8C2E10,
+				E230687A23D1BCD50869BFDF,
+				482D5DB0ABA076E473474F1F,
+				8E5650702274B84723B0C26C,
+				31E2ACB44AC6D79AD8D87B6D,
+			);
+			sourceTree = "<group>";
+			name = ScrollBreak;
+		};
+		EDD9036FFF07A7D5E844C435 = {
+			isa = PBXGroup;
+			children = (
+				7C8B46E1BE0338B0F04EEC14,
+				B5F8C239DB343219E528CAC2,
+				C4E1BA22244072B6948DC015,
+			);
+			sourceTree = "<group>";
+		};
+		C65C1210909E559689156AF8 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		22D817A08C39251038FF28FE = {
+			isa = PBXBuildFile;
+			fileRef = 9D6E31A9B76B9382A33C58AC;
+		};
+		4700D9A367ABAC0E6FC6D3B8 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22D817A08C39251038FF28FE,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E41EB2ACF0DBC1429CDFE451 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5B2B296E6E5D433E85838D3A = {
+			isa = PBXBuildFile;
+			fileRef = 987A9897251C9F0696B7236B;
+		};
+		3D938925772F4ABAFC7ADE38 = {
+			isa = PBXBuildFile;
+			fileRef = 4C90F8C60168FE58AC85DD19;
+		};
+		CC5551C523CF0FB0C1FF8CE2 = {
+			isa = PBXBuildFile;
+			productRef = C65C1210909E559689156AF8;
+		};
+		F31D4D2CCA717C42512E53AA = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5B2B296E6E5D433E85838D3A,
+				3D938925772F4ABAFC7ADE38,
+				CC5551C523CF0FB0C1FF8CE2,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		80C8C8A42C4A3FDDE7B04057 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/ShieldConfiguration/ShieldConfiguration.entitlements";
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/ShieldConfiguration/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app.shield-configuration";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		292E30E4B959190736A2ED32 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/ShieldConfiguration/ShieldConfiguration.entitlements";
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/ShieldConfiguration/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app.shield-configuration";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		F2D393EAF77CE135B0FE3403 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				80C8C8A42C4A3FDDE7B04057,
+				292E30E4B959190736A2ED32,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		23EBEB0534B075E0EF8D791D = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F2D393EAF77CE135B0FE3403;
+			buildPhases = (
+				4700D9A367ABAC0E6FC6D3B8,
+				F31D4D2CCA717C42512E53AA,
+				E41EB2ACF0DBC1429CDFE451,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScrollBreakShieldConfiguration;
+			productName = ScrollBreakShieldConfiguration;
+			productReference = BA44445CFD4BBE46AF8FF013;
+			productType = "com.apple.product-type.app-extension";
+			packageProductDependencies = (
+				C65C1210909E559689156AF8,
+			);
+		};
+		D27E523173A01B9BC956EB42 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		1839FF08539AFE22F7251E93 = {
+			isa = PBXBuildFile;
+			fileRef = 0F2A1B208EA8DDE88D4F64C4;
+		};
+		AD6294683E5246DAE2EEBF40 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1839FF08539AFE22F7251E93,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CFD0E1440A5980DBD81E7EEB = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		22E9ED94F7CB3FB833E3696E = {
+			isa = PBXBuildFile;
+			fileRef = 987A9897251C9F0696B7236B;
+		};
+		89D5BE633F8B85F99C171003 = {
+			isa = PBXBuildFile;
+			productRef = D27E523173A01B9BC956EB42;
+		};
+		645DB0542E93CA3F6D014F95 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22E9ED94F7CB3FB833E3696E,
+				89D5BE633F8B85F99C171003,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A019D39B9392BF909221CF1 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/ShieldAction/ShieldAction.entitlements";
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/ShieldAction/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app.shield-action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		DA98FFBD5C1ED0975C6D42FA = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/ShieldAction/ShieldAction.entitlements";
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/ShieldAction/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app.shield-action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		DDA0F25323B85F0E3DCAE822 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4A019D39B9392BF909221CF1,
+				DA98FFBD5C1ED0975C6D42FA,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		ED72B0E81EA15220A89523EA = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DDA0F25323B85F0E3DCAE822;
+			buildPhases = (
+				AD6294683E5246DAE2EEBF40,
+				645DB0542E93CA3F6D014F95,
+				CFD0E1440A5980DBD81E7EEB,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScrollBreakShieldAction;
+			productName = ScrollBreakShieldAction;
+			productReference = 0944DE6A280244C1AC117DAE;
+			productType = "com.apple.product-type.app-extension";
+			packageProductDependencies = (
+				D27E523173A01B9BC956EB42,
+			);
+		};
+		6FDFA0BE1A9597E66732701D = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		57FB80BCE9EA2553CDC9124C = {
+			isa = PBXBuildFile;
+			fileRef = 9CB71EDEA4F1DA88A8C239C8;
+		};
+		662DD566927D29820D09DD49 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				57FB80BCE9EA2553CDC9124C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		37CFBF18EA20DCAEA93B6AC4 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A10617D1A248FC120DE803C = {
+			isa = PBXBuildFile;
+			fileRef = B286D01F9FD1F824036FC2F3;
+		};
+		8BE181750CF59C25E3150D3E = {
+			isa = PBXBuildFile;
+			fileRef = 467C34EB201FBB4535D06EC2;
+		};
+		762556DC838C73AC96C028FB = {
+			isa = PBXBuildFile;
+			fileRef = 987A9897251C9F0696B7236B;
+		};
+		BF7A7E9A1701A9293A7D4481 = {
+			isa = PBXBuildFile;
+			productRef = 6FDFA0BE1A9597E66732701D;
+		};
+		1759395D71863A5E23FEA3A3 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A10617D1A248FC120DE803C,
+				8BE181750CF59C25E3150D3E,
+				762556DC838C73AC96C028FB,
+				BF7A7E9A1701A9293A7D4481,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		69972C631EB8546ED87E048E = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/DeviceActivityMonitor/DeviceActivityMonitor.entitlements";
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/DeviceActivityMonitor/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app.device-activity-monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		EB7EED9EE4DF570F07DC7BCC = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/DeviceActivityMonitor/DeviceActivityMonitor.entitlements";
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/DeviceActivityMonitor/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app.device-activity-monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		97F1611B36540DD33844B4F6 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				69972C631EB8546ED87E048E,
+				EB7EED9EE4DF570F07DC7BCC,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		07F5F4C4096C85D4076F0786 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 97F1611B36540DD33844B4F6;
+			buildPhases = (
+				662DD566927D29820D09DD49,
+				1759395D71863A5E23FEA3A3,
+				37CFBF18EA20DCAEA93B6AC4,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScrollBreakDeviceActivityMonitor;
+			productName = ScrollBreakDeviceActivityMonitor;
+			productReference = 20C4AD9F45CD26D9B2D699AC;
+			productType = "com.apple.product-type.app-extension";
+			packageProductDependencies = (
+				6FDFA0BE1A9597E66732701D,
+			);
+		};
+		0B7951E65FE56DD82B91CCD8 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		77774BE63C264CB84D76C37E = {
+			isa = PBXBuildFile;
+			fileRef = CAEAE332A66B8D3CFA19474E;
+		};
+		70B8F362BB9267B66DE32E64 = {
+			isa = PBXBuildFile;
+			fileRef = A57A4D4FEE3A2D5FA1BED505;
+		};
+		99289021B431AE503EF0D344 = {
+			isa = PBXBuildFile;
+			fileRef = 35F584BADFBC78150C82B109;
+		};
+		92C25BD41AA9678F29528018 = {
+			isa = PBXBuildFile;
+			fileRef = DC495596F6241DA85863761C;
+		};
+		38F0BE24E1E9749C4C90F733 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				77774BE63C264CB84D76C37E,
+				70B8F362BB9267B66DE32E64,
+				99289021B431AE503EF0D344,
+				92C25BD41AA9678F29528018,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8F9EEF8A2CE641BA3595D139 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0252BDB8CD748B0DE43B1668 = {
+			isa = PBXBuildFile;
+			fileRef = 738B5B46C955CD1753F7DAA4;
+		};
+		E5483F9FE2223E0E0A35AB68 = {
+			isa = PBXBuildFile;
+			fileRef = C90466F381744E3573B81597;
+		};
+		C3CB4232461CBAB93DFE29C1 = {
+			isa = PBXBuildFile;
+			fileRef = 4EB8299A8E13772D13625888;
+		};
+		67C397F724C1C9694718F2A9 = {
+			isa = PBXBuildFile;
+			productRef = 0B7951E65FE56DD82B91CCD8;
+		};
+		71A18E63B68900460B7C4475 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0252BDB8CD748B0DE43B1668,
+				E5483F9FE2223E0E0A35AB68,
+				C3CB4232461CBAB93DFE29C1,
+				67C397F724C1C9694718F2A9,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0EE83DB28039C1C99CE7D57 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakWidgets.entitlements";
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/Widgets/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		1A0626164D48B4D0AEADAD19 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakWidgets.entitlements";
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/Widgets/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		892ECAAA1D574F4225070FA6 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0EE83DB28039C1C99CE7D57,
+				1A0626164D48B4D0AEADAD19,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CCBA946C8C3585EE5C9BF8F7 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 892ECAAA1D574F4225070FA6;
+			buildPhases = (
+				38F0BE24E1E9749C4C90F733,
+				71A18E63B68900460B7C4475,
+				8F9EEF8A2CE641BA3595D139,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScrollBreakWidgets;
+			productName = ScrollBreakWidgets;
+			productReference = 108818185526A04DD903CE88;
+			productType = "com.apple.product-type.app-extension";
+			packageProductDependencies = (
+				0B7951E65FE56DD82B91CCD8,
+			);
+		};
+		9B082DDD76FF84125F0F82FF = {
+			isa = PBXBuildFile;
+			fileRef = BA44445CFD4BBE46AF8FF013;
+			settings = {
+				ATTRIBUTES = (
+					CodeSignOnCopy,
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		4BFAB825A8AF313698B67737 = {
+			isa = PBXBuildFile;
+			fileRef = 0944DE6A280244C1AC117DAE;
+			settings = {
+				ATTRIBUTES = (
+					CodeSignOnCopy,
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		CC688026CCC01AA045F88313 = {
+			isa = PBXBuildFile;
+			fileRef = 20C4AD9F45CD26D9B2D699AC;
+			settings = {
+				ATTRIBUTES = (
+					CodeSignOnCopy,
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		E09BD6995AC58025CC5776EE = {
+			isa = PBXBuildFile;
+			fileRef = 108818185526A04DD903CE88;
+			settings = {
+				ATTRIBUTES = (
+					CodeSignOnCopy,
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		354C344450E1E696D02176B3 = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9B082DDD76FF84125F0F82FF,
+				4BFAB825A8AF313698B67737,
+				CC688026CCC01AA045F88313,
+				E09BD6995AC58025CC5776EE,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0BEC248040F677D004E9AEF4 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		C07398FD937E55221E0AE91E = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1781F676DEDF5767F3243DB0;
+			proxyType = 1;
+			remoteGlobalIDString = 23EBEB0534B075E0EF8D791D;
+			remoteInfo = ScrollBreakShieldConfiguration;
+		};
+		674638258E1CD6FC5F344338 = {
+			isa = PBXTargetDependency;
+			target = 23EBEB0534B075E0EF8D791D;
+			targetProxy = C07398FD937E55221E0AE91E;
+		};
+		1D396B720AF461292D2516A9 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1781F676DEDF5767F3243DB0;
+			proxyType = 1;
+			remoteGlobalIDString = ED72B0E81EA15220A89523EA;
+			remoteInfo = ScrollBreakShieldAction;
+		};
+		FB87B53160956896047F69DD = {
+			isa = PBXTargetDependency;
+			target = ED72B0E81EA15220A89523EA;
+			targetProxy = 1D396B720AF461292D2516A9;
+		};
+		50D61FD9EAB8FACBFBD88846 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1781F676DEDF5767F3243DB0;
+			proxyType = 1;
+			remoteGlobalIDString = 07F5F4C4096C85D4076F0786;
+			remoteInfo = ScrollBreakDeviceActivityMonitor;
+		};
+		0D57155EF9628B5E4969DEF8 = {
+			isa = PBXTargetDependency;
+			target = 07F5F4C4096C85D4076F0786;
+			targetProxy = 50D61FD9EAB8FACBFBD88846;
+		};
+		6FC599171995AAAACACA8548 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1781F676DEDF5767F3243DB0;
+			proxyType = 1;
+			remoteGlobalIDString = CCBA946C8C3585EE5C9BF8F7;
+			remoteInfo = ScrollBreakWidgets;
+		};
+		ACF638FFD13BAAC286021E1B = {
+			isa = PBXTargetDependency;
+			target = CCBA946C8C3585EE5C9BF8F7;
+			targetProxy = 6FC599171995AAAACACA8548;
+		};
+		1C8837D8157AAAE14796C7A5 = {
+			isa = PBXBuildFile;
+			fileRef = 872B9B98078BECA6DB3AD324;
+		};
+		7EBD3AC93AB724259ACB764E = {
+			isa = PBXBuildFile;
+			fileRef = 81BFDBE42873D67A2C629103;
+		};
+		3283524F21D10029B528944C = {
+			isa = PBXBuildFile;
+			fileRef = B06AC0D4B2253E757862898E;
+		};
+		6071B31D5057019ED00CE0C2 = {
+			isa = PBXBuildFile;
+			fileRef = FB89BDD690530434714B38EA;
+		};
+		E8800F9E36310F32FC2A28E9 = {
+			isa = PBXBuildFile;
+			fileRef = 04005A4BDCFEAF59B9F190A5;
+		};
+		8E2D8A586C47C3ABE67E1E78 = {
+			isa = PBXBuildFile;
+			fileRef = FE5E84F0109AFDDD114892C2;
+		};
+		C04E3C31F74800087EEFD120 = {
+			isa = PBXBuildFile;
+			fileRef = F02932DC5488E58FAA6DDAE8;
+		};
+		11DA2E29B6718C3C57B5F250 = {
+			isa = PBXBuildFile;
+			fileRef = 409E64D3D0789006D698E4CF;
+		};
+		0162D0DD0906944C41335B2C = {
+			isa = PBXBuildFile;
+			fileRef = EF5B79F11E2ADC675099EAA1;
+		};
+		FE1D7CFAE04979CC623C4C63 = {
+			isa = PBXBuildFile;
+			fileRef = C520203C6C67A2F59A8A654C;
+		};
+		A7E08A4F75C8A5C3A5C70402 = {
+			isa = PBXBuildFile;
+			fileRef = DB7D997AF52E13B201C92AC3;
+		};
+		8BB9B874859FFB82CFC4498B = {
+			isa = PBXBuildFile;
+			fileRef = BB6710A4A067A815F2CF35E7;
+		};
+		516DE4C3747014DE58DC9E5C = {
+			isa = PBXBuildFile;
+			fileRef = 00E9D44AF02C5C60C68CE338;
+		};
+		84ACB6D8BEDFAE259A04CC2B = {
+			isa = PBXBuildFile;
+			fileRef = BDB195F288A76E028405F740;
+		};
+		0BF1945978272298E497DD6E = {
+			isa = PBXBuildFile;
+			fileRef = EE183DCBFB4F02E09FB3A66A;
+		};
+		51AD72CD12F75E12ED85665D = {
+			isa = PBXBuildFile;
+			fileRef = E3330915F79C33590F862CAD;
+		};
+		58E3AC87AF08C8FB2969EEC8 = {
+			isa = PBXBuildFile;
+			fileRef = 566EAC66DF06810E65B5C757;
+		};
+		E30BBB35A1956A43FEBF90EE = {
+			isa = PBXBuildFile;
+			fileRef = 558D84746E21B1AFDA12DF7C;
+		};
+		84A889EFFBEE8B32577AC5DC = {
+			isa = PBXBuildFile;
+			fileRef = 4693ED91F709D3ED1322299B;
+		};
+		90801DC56A28285093D60B36 = {
+			isa = PBXBuildFile;
+			fileRef = 6F808ECC818D7FB6F23AC5F6;
+		};
+		3C8EAF0B5A58DDE3CAA0FE86 = {
+			isa = PBXBuildFile;
+			fileRef = 72EDC3AE26F8718001A7C9CE;
+		};
+		B1C84A37A4584EAAAEB57C7E = {
+			isa = PBXBuildFile;
+			fileRef = DC495596F6241DA85863761C;
+		};
+		8C5073891072AE7BA06225B6 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C8837D8157AAAE14796C7A5,
+				7EBD3AC93AB724259ACB764E,
+				3283524F21D10029B528944C,
+				6071B31D5057019ED00CE0C2,
+				E8800F9E36310F32FC2A28E9,
+				8E2D8A586C47C3ABE67E1E78,
+				C04E3C31F74800087EEFD120,
+				11DA2E29B6718C3C57B5F250,
+				0162D0DD0906944C41335B2C,
+				FE1D7CFAE04979CC623C4C63,
+				A7E08A4F75C8A5C3A5C70402,
+				8BB9B874859FFB82CFC4498B,
+				516DE4C3747014DE58DC9E5C,
+				84ACB6D8BEDFAE259A04CC2B,
+				0BF1945978272298E497DD6E,
+				51AD72CD12F75E12ED85665D,
+				58E3AC87AF08C8FB2969EEC8,
+				E30BBB35A1956A43FEBF90EE,
+				84A889EFFBEE8B32577AC5DC,
+				90801DC56A28285093D60B36,
+				3C8EAF0B5A58DDE3CAA0FE86,
+				B1C84A37A4584EAAAEB57C7E,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		07FAD2E7C70D8A2877DC6F76 = {
+			isa = PBXBuildFile;
+			fileRef = FC6E3A7DB93380B26C2B3390;
+		};
+		F03FF9C6E007E67CCF527244 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				07FAD2E7C70D8A2877DC6F76,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A8C214728DB974CD27100895 = {
+			isa = PBXBuildFile;
+			fileRef = 467C34EB201FBB4535D06EC2;
+		};
+		74473C3A64374DA7491DACC1 = {
+			isa = PBXBuildFile;
+			fileRef = 987A9897251C9F0696B7236B;
+		};
+		FFF51F51921829FB0A47B006 = {
+			isa = PBXBuildFile;
+			fileRef = B286D01F9FD1F824036FC2F3;
+		};
+		B352CF0FC78B4AA3D9ABDDFE = {
+			isa = PBXBuildFile;
+			fileRef = 5672D84C7F6A55B6DF2EE5AD;
+		};
+		8C4E9FD0D0DB17BB6485A16F = {
+			isa = PBXBuildFile;
+			fileRef = 316DEE0FDF73FF7468384F1D;
+		};
+		AA9D600D400495BA071C71A6 = {
+			isa = PBXBuildFile;
+			fileRef = C90466F381744E3573B81597;
+		};
+		F8AE42976B984F986DF682B0 = {
+			isa = PBXBuildFile;
+			fileRef = 738B5B46C955CD1753F7DAA4;
+		};
+		66F47F1EAF780B3D0B07DF55 = {
+			isa = PBXBuildFile;
+			fileRef = 4EB8299A8E13772D13625888;
+		};
+		C0D2DA55A140889F0423E928 = {
+			isa = PBXBuildFile;
+			productRef = 0BEC248040F677D004E9AEF4;
+		};
+		653A6F29B0256BC64E1C21E2 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A8C214728DB974CD27100895,
+				74473C3A64374DA7491DACC1,
+				FFF51F51921829FB0A47B006,
+				B352CF0FC78B4AA3D9ABDDFE,
+				8C4E9FD0D0DB17BB6485A16F,
+				AA9D600D400495BA071C71A6,
+				F8AE42976B984F986DF682B0,
+				66F47F1EAF780B3D0B07DF55,
+				C0D2DA55A140889F0423E928,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0B8266BD0B9E7240DCB73D0A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Resources/ScrollBreak.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "ScrollBreak-iOS/Resources/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		DC7BF15BB22F7FAB22B0F6FD = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Resources/ScrollBreak.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "ScrollBreak-iOS/Resources/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.app";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		2ABF7ECBB74C51A4B937AFFF = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0B8266BD0B9E7240DCB73D0A,
+				DC7BF15BB22F7FAB22B0F6FD,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DA49043FA7A19AACF1CE05D2 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2ABF7ECBB74C51A4B937AFFF;
+			buildPhases = (
+				8C5073891072AE7BA06225B6,
+				653A6F29B0256BC64E1C21E2,
+				F03FF9C6E007E67CCF527244,
+				354C344450E1E696D02176B3,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				674638258E1CD6FC5F344338,
+				FB87B53160956896047F69DD,
+				0D57155EF9628B5E4969DEF8,
+				ACF638FFD13BAAC286021E1B,
+			);
+			name = ScrollBreak;
+			productName = ScrollBreak;
+			productReference = 3070879AA7AC6FA9442338D5;
+			productType = "com.apple.product-type.application";
+			packageProductDependencies = (
+				0BEC248040F677D004E9AEF4,
+			);
+		};
+		A4AEEDF26DE65978FB3172DA = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		064B03962C247B3010DB37CA = {
+			isa = PBXBuildFile;
+			fileRef = CAEAE332A66B8D3CFA19474E;
+		};
+		035665B528D436685B8A22DE = {
+			isa = PBXBuildFile;
+			fileRef = A57A4D4FEE3A2D5FA1BED505;
+		};
+		1441132383780B561D48384A = {
+			isa = PBXBuildFile;
+			fileRef = 35F584BADFBC78150C82B109;
+		};
+		0F9D86A4A29EE9A1E85DAA0C = {
+			isa = PBXBuildFile;
+			fileRef = DC495596F6241DA85863761C;
+		};
+		D0AFDA28CA9CCB7E55F77EEE = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				064B03962C247B3010DB37CA,
+				035665B528D436685B8A22DE,
+				1441132383780B561D48384A,
+				0F9D86A4A29EE9A1E85DAA0C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A894E97D140760AB860925 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56E41764AD60CCEF5FCA272A = {
+			isa = PBXBuildFile;
+			fileRef = 738B5B46C955CD1753F7DAA4;
+		};
+		AA1CEC3EA74B4EB70D479E62 = {
+			isa = PBXBuildFile;
+			fileRef = C90466F381744E3573B81597;
+		};
+		9FABB0E9C532955852E8F2AB = {
+			isa = PBXBuildFile;
+			fileRef = 4EB8299A8E13772D13625888;
+		};
+		D82F05D01B42B497DCD51A4F = {
+			isa = PBXBuildFile;
+			productRef = A4AEEDF26DE65978FB3172DA;
+		};
+		6ED861285F3E764E11AFD0F3 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				56E41764AD60CCEF5FCA272A,
+				AA1CEC3EA74B4EB70D479E62,
+				9FABB0E9C532955852E8F2AB,
+				D82F05D01B42B497DCD51A4F,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		82F83694D3272E238A7BD735 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakFreeWidgets.entitlements";
+				DEVELOPMENT_TEAM = RLG4X5LNZ9;
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/Widgets/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.free.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = FREE_PERSONAL_SIGNING;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		D257707B618710516A52CD88 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Extensions/Widgets/ScrollBreakFreeWidgets.entitlements";
+				DEVELOPMENT_TEAM = RLG4X5LNZ9;
+				INFOPLIST_FILE = "ScrollBreak-iOS/Extensions/Widgets/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.free.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = FREE_PERSONAL_SIGNING;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		708A33D46D332D6C63CB1600 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				82F83694D3272E238A7BD735,
+				D257707B618710516A52CD88,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DC0FB8E042365CBAD08B54DD = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 708A33D46D332D6C63CB1600;
+			buildPhases = (
+				D0AFDA28CA9CCB7E55F77EEE,
+				6ED861285F3E764E11AFD0F3,
+				70A894E97D140760AB860925,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScrollBreakFreeWidgets;
+			productName = ScrollBreakFreeWidgets;
+			productReference = 76841863FF52F51841117C6A;
+			productType = "com.apple.product-type.app-extension";
+			packageProductDependencies = (
+				A4AEEDF26DE65978FB3172DA,
+			);
+		};
+		4AE95054D4F6A9442D910535 = {
+			isa = PBXBuildFile;
+			fileRef = 76841863FF52F51841117C6A;
+			settings = {
+				ATTRIBUTES = (
+					CodeSignOnCopy,
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		8D373EF16E9D46493DDE0E45 = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4AE95054D4F6A9442D910535,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1862216165230BF984EEC9F7 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		DB0FA778716AAC85284ACC62 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1781F676DEDF5767F3243DB0;
+			proxyType = 1;
+			remoteGlobalIDString = DC0FB8E042365CBAD08B54DD;
+			remoteInfo = ScrollBreakFreeWidgets;
+		};
+		7A14F91CB579635162522C3C = {
+			isa = PBXTargetDependency;
+			target = DC0FB8E042365CBAD08B54DD;
+			targetProxy = DB0FA778716AAC85284ACC62;
+		};
+		FA4778B32843130FD05BD678 = {
+			isa = PBXBuildFile;
+			fileRef = 872B9B98078BECA6DB3AD324;
+		};
+		896439114B7AB310218B4CDD = {
+			isa = PBXBuildFile;
+			fileRef = 81BFDBE42873D67A2C629103;
+		};
+		71792D614AF442FE5BE01AB4 = {
+			isa = PBXBuildFile;
+			fileRef = B06AC0D4B2253E757862898E;
+		};
+		541DDDFEB8A46FFBA1A9479B = {
+			isa = PBXBuildFile;
+			fileRef = FB89BDD690530434714B38EA;
+		};
+		EEE40AE28768844FC285750B = {
+			isa = PBXBuildFile;
+			fileRef = 04005A4BDCFEAF59B9F190A5;
+		};
+		4CF18B047F2E3CF80F37FFD4 = {
+			isa = PBXBuildFile;
+			fileRef = FE5E84F0109AFDDD114892C2;
+		};
+		2328334CBBB23B0E6A0057B7 = {
+			isa = PBXBuildFile;
+			fileRef = F02932DC5488E58FAA6DDAE8;
+		};
+		A25E269EF82A8B3D40314D1C = {
+			isa = PBXBuildFile;
+			fileRef = 409E64D3D0789006D698E4CF;
+		};
+		11FC0E4D42BA5B2A094054F4 = {
+			isa = PBXBuildFile;
+			fileRef = EF5B79F11E2ADC675099EAA1;
+		};
+		B473EDC8ED4CE6E1FFE8F24C = {
+			isa = PBXBuildFile;
+			fileRef = C520203C6C67A2F59A8A654C;
+		};
+		5EF1EB78EF5AD71BB478D375 = {
+			isa = PBXBuildFile;
+			fileRef = DB7D997AF52E13B201C92AC3;
+		};
+		FAB2F83052E1F69C5AB7F072 = {
+			isa = PBXBuildFile;
+			fileRef = BB6710A4A067A815F2CF35E7;
+		};
+		4D2F6F70D4CFFFDAB6976156 = {
+			isa = PBXBuildFile;
+			fileRef = 00E9D44AF02C5C60C68CE338;
+		};
+		91C1966D55D6E79BBBBBA564 = {
+			isa = PBXBuildFile;
+			fileRef = BDB195F288A76E028405F740;
+		};
+		E0B84F36D2F57C3717155F0E = {
+			isa = PBXBuildFile;
+			fileRef = EE183DCBFB4F02E09FB3A66A;
+		};
+		C0D9A253E899B97634A5AAE4 = {
+			isa = PBXBuildFile;
+			fileRef = E3330915F79C33590F862CAD;
+		};
+		AF67E3AD72363636D3A63D9E = {
+			isa = PBXBuildFile;
+			fileRef = 566EAC66DF06810E65B5C757;
+		};
+		59CA00DE2CA776A36C505D2B = {
+			isa = PBXBuildFile;
+			fileRef = 558D84746E21B1AFDA12DF7C;
+		};
+		65EA5CDC09452716AF5D1B25 = {
+			isa = PBXBuildFile;
+			fileRef = 4693ED91F709D3ED1322299B;
+		};
+		06575F77DB5CCC4C356E58C7 = {
+			isa = PBXBuildFile;
+			fileRef = 6F808ECC818D7FB6F23AC5F6;
+		};
+		72055E18161DBFF0E3F96A96 = {
+			isa = PBXBuildFile;
+			fileRef = 72EDC3AE26F8718001A7C9CE;
+		};
+		741321D490A7F13BD9389818 = {
+			isa = PBXBuildFile;
+			fileRef = DC495596F6241DA85863761C;
+		};
+		F3F1F487B7674A8FE2A08FC4 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA4778B32843130FD05BD678,
+				896439114B7AB310218B4CDD,
+				71792D614AF442FE5BE01AB4,
+				541DDDFEB8A46FFBA1A9479B,
+				EEE40AE28768844FC285750B,
+				4CF18B047F2E3CF80F37FFD4,
+				2328334CBBB23B0E6A0057B7,
+				A25E269EF82A8B3D40314D1C,
+				11FC0E4D42BA5B2A094054F4,
+				B473EDC8ED4CE6E1FFE8F24C,
+				5EF1EB78EF5AD71BB478D375,
+				FAB2F83052E1F69C5AB7F072,
+				4D2F6F70D4CFFFDAB6976156,
+				91C1966D55D6E79BBBBBA564,
+				E0B84F36D2F57C3717155F0E,
+				C0D9A253E899B97634A5AAE4,
+				AF67E3AD72363636D3A63D9E,
+				59CA00DE2CA776A36C505D2B,
+				65EA5CDC09452716AF5D1B25,
+				06575F77DB5CCC4C356E58C7,
+				72055E18161DBFF0E3F96A96,
+				741321D490A7F13BD9389818,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D67DED8CAD536949650A2EB8 = {
+			isa = PBXBuildFile;
+			fileRef = FC6E3A7DB93380B26C2B3390;
+		};
+		EDE0474376A3A2B8072076F4 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D67DED8CAD536949650A2EB8,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1FB5D07ED34C510F5F9D2C46 = {
+			isa = PBXBuildFile;
+			fileRef = 5672D84C7F6A55B6DF2EE5AD;
+		};
+		5807DD3A3B58A5EEFD7045D3 = {
+			isa = PBXBuildFile;
+			fileRef = C90466F381744E3573B81597;
+		};
+		FD270B9C6A1BAD4B2385EDB4 = {
+			isa = PBXBuildFile;
+			fileRef = 738B5B46C955CD1753F7DAA4;
+		};
+		4AB7D6428ABD5B55D6E5CEDA = {
+			isa = PBXBuildFile;
+			fileRef = 4EB8299A8E13772D13625888;
+		};
+		9B9736C7D6D9A01A2AE9C743 = {
+			isa = PBXBuildFile;
+			productRef = 1862216165230BF984EEC9F7;
+		};
+		8F7C73F0DABD0092CCFBBB4D = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1FB5D07ED34C510F5F9D2C46,
+				5807DD3A3B58A5EEFD7045D3,
+				FD270B9C6A1BAD4B2385EDB4,
+				4AB7D6428ABD5B55D6E5CEDA,
+				9B9736C7D6D9A01A2AE9C743,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7E0E60DBCB0ABB96CF4AE01 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Resources/ScrollBreakFree.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RLG4X5LNZ9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "ScrollBreak-iOS/Resources/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.free";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = FREE_PERSONAL_SIGNING;
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		5861C151908C768FAF73A3DF = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-iOS/Resources/ScrollBreakFree.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RLG4X5LNZ9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "ScrollBreak-iOS/Resources/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.free";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = FREE_PERSONAL_SIGNING;
+				SWIFT_VERSION = "6.0";
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		F56D73BB2345E69027C77C92 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F7E0E60DBCB0ABB96CF4AE01,
+				5861C151908C768FAF73A3DF,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5CDAEE6B3DB134B54D970298 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F56D73BB2345E69027C77C92;
+			buildPhases = (
+				F3F1F487B7674A8FE2A08FC4,
+				8F7C73F0DABD0092CCFBBB4D,
+				EDE0474376A3A2B8072076F4,
+				8D373EF16E9D46493DDE0E45,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A14F91CB579635162522C3C,
+			);
+			name = ScrollBreakFree;
+			productName = ScrollBreakFree;
+			productReference = 4FF1CDCAD7163FD63334AEC8;
+			productType = "com.apple.product-type.application";
+			packageProductDependencies = (
+				1862216165230BF984EEC9F7,
+			);
+		};
+		C515970425B3B0413E6D7EDA = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		64B3511FFF04870756E8D177 = {
+			isa = PBXBuildFile;
+			fileRef = 80F8A71049C104ABA9569AF6;
+		};
+		C181D37C0B13BB6C4C36F4A8 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				64B3511FFF04870756E8D177,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		67BB5BBDF58FB2C8865DABBB = {
+			isa = PBXBuildFile;
+			fileRef = 1718F278A93DFF7D781DCBC9;
+		};
+		5D3AD791A744EEA915380771 = {
+			isa = PBXBuildFile;
+			fileRef = 4547819CA2AB0CEF67B4BBF8;
+		};
+		4717CE2D7BA24CF2887ECA53 = {
+			isa = PBXBuildFile;
+			fileRef = EFE4EB1BA1336C46B3D6189B;
+		};
+		5305CF1CD6D5265614EE730A = {
+			isa = PBXBuildFile;
+			fileRef = 3EA2819D10427F886014D88C;
+		};
+		43FF924F270FB1ADF2A8362F = {
+			isa = PBXBuildFile;
+			fileRef = 000082F84B1DE2445B5ECA84;
+		};
+		4A4CF8E919F5B9441C5C60BD = {
+			isa = PBXBuildFile;
+			fileRef = 307D740A3C331E8A11479B6A;
+		};
+		3B23700EF3D523BE477AF6D9 = {
+			isa = PBXBuildFile;
+			fileRef = FEB0436C8A12854D7EF3B954;
+		};
+		CFEDBBED5AC8E2DFD43E8074 = {
+			isa = PBXBuildFile;
+			fileRef = 24DF83D0F972FC5C49BC1256;
+		};
+		4076C96FF66BC62719F8A581 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67BB5BBDF58FB2C8865DABBB,
+				5D3AD791A744EEA915380771,
+				4717CE2D7BA24CF2887ECA53,
+				5305CF1CD6D5265614EE730A,
+				43FF924F270FB1ADF2A8362F,
+				4A4CF8E919F5B9441C5C60BD,
+				3B23700EF3D523BE477AF6D9,
+				CFEDBBED5AC8E2DFD43E8074,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		67624115C37E8F328DF8DF59 = {
+			isa = PBXBuildFile;
+			fileRef = 8F7582AE7452BB884C2D63AE;
+		};
+		A8285BE0BF64BF2E43AD24B6 = {
+			isa = PBXBuildFile;
+			productRef = C515970425B3B0413E6D7EDA;
+		};
+		183833EB25B4CD1705487CAF = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67624115C37E8F328DF8DF59,
+				A8285BE0BF64BF2E43AD24B6,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4E605C3EE6D518863853652 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-Mac/Extensions/SafariExtension/SafariExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "ScrollBreak-Mac/Extensions/SafariExtension/Info.plist";
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.mac.safari-extension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = "6.0";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		3F024089AF24D452330C47EC = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-Mac/Extensions/SafariExtension/SafariExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "ScrollBreak-Mac/Extensions/SafariExtension/Info.plist";
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.mac.safari-extension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = "6.0";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		72304A6C7613498AB4859DB8 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4E605C3EE6D518863853652,
+				3F024089AF24D452330C47EC,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5BC3EC859189D900EB2AA51C = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 72304A6C7613498AB4859DB8;
+			buildPhases = (
+				C181D37C0B13BB6C4C36F4A8,
+				183833EB25B4CD1705487CAF,
+				4076C96FF66BC62719F8A581,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScrollBreakSafariExtension;
+			productName = ScrollBreakSafariExtension;
+			productReference = 5EF87EE8358289E860D68305;
+			productType = "com.apple.product-type.app-extension";
+			packageProductDependencies = (
+				C515970425B3B0413E6D7EDA,
+			);
+		};
+		C96F317CD49626CCD1E09494 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		5A4910A639C9BB4DC2CD2497 = {
+			isa = PBXBuildFile;
+			fileRef = 9D1337C9FFE7CD5454E46AD2;
+		};
+		46FC24947636F4A6CB564709 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A4910A639C9BB4DC2CD2497,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FDEA0A122EEB5BD79BDFBACF = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2E8BBD32D7CCEE9A94B8CA99 = {
+			isa = PBXBuildFile;
+			productRef = C96F317CD49626CCD1E09494;
+		};
+		8DA521AEA5245697BAAFD77C = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2E8BBD32D7CCEE9A94B8CA99,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F91236C8B4BA9C00E6D30C3C = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.mac.native-host";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = "6.0";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		7FE2C01F19F1B9CBF3348F8B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.mac.native-host";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = "6.0";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		CBA50E3636F721D3A5666B92 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F91236C8B4BA9C00E6D30C3C,
+				7FE2C01F19F1B9CBF3348F8B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		92F47EB72C0541DF47C9D218 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CBA50E3636F721D3A5666B92;
+			buildPhases = (
+				46FC24947636F4A6CB564709,
+				8DA521AEA5245697BAAFD77C,
+				FDEA0A122EEB5BD79BDFBACF,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScrollBreakNativeHost;
+			productName = ScrollBreakNativeHost;
+			productReference = 06DFA4FE40A8D322C3BC27E7;
+			productType = "com.apple.product-type.tool";
+			packageProductDependencies = (
+				C96F317CD49626CCD1E09494,
+			);
+		};
+		B4F613C6A3D409FE81A4E856 = {
+			isa = PBXBuildFile;
+			fileRef = 5EF87EE8358289E860D68305;
+			settings = {
+				ATTRIBUTES = (
+					CodeSignOnCopy,
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		BF15394B68B0FCA9D3D6E864 = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B4F613C6A3D409FE81A4E856,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D90318048BA90EE598C16521 = {
+			isa = PBXBuildFile;
+			fileRef = 06DFA4FE40A8D322C3BC27E7;
+			settings = {
+				ATTRIBUTES = (
+					CodeSignOnCopy,
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		69ACD30E32490D4433FC9CD6 = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				D90318048BA90EE598C16521,
+			);
+			name = "Embed Chrome Native Host";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		20ADC18E336E8C94964F8DC5 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2C79C38607F63C0CF2B1C677;
+			productName = ScrollBreakCore;
+		};
+		3613DDFDA764FAA23E1ED889 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1781F676DEDF5767F3243DB0;
+			proxyType = 1;
+			remoteGlobalIDString = 5BC3EC859189D900EB2AA51C;
+			remoteInfo = ScrollBreakSafariExtension;
+		};
+		F0D3E6764AD81967FB8DABC3 = {
+			isa = PBXTargetDependency;
+			target = 5BC3EC859189D900EB2AA51C;
+			targetProxy = 3613DDFDA764FAA23E1ED889;
+		};
+		064258BFEFB349042DCEA65B = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1781F676DEDF5767F3243DB0;
+			proxyType = 1;
+			remoteGlobalIDString = 92F47EB72C0541DF47C9D218;
+			remoteInfo = ScrollBreakNativeHost;
+		};
+		C7E68508BC3403EA540D0278 = {
+			isa = PBXTargetDependency;
+			target = 92F47EB72C0541DF47C9D218;
+			targetProxy = 064258BFEFB349042DCEA65B;
+		};
+		7F498FB74292D10DC7BE5FC8 = {
+			isa = PBXBuildFile;
+			fileRef = 80A7D3CB143AA960DB913EB8;
+		};
+		BB596F096D906601F55839F9 = {
+			isa = PBXBuildFile;
+			fileRef = 5B7CE2A7F9B6A40A51C78480;
+		};
+		3A31EE4D5A50B868FF6B041C = {
+			isa = PBXBuildFile;
+			fileRef = 6A1EA3E4FBD17D3BB74D9550;
+		};
+		B536A9D59665B7ECC99C80D5 = {
+			isa = PBXBuildFile;
+			fileRef = 67025033241F273401F2A9FD;
+		};
+		802813C2C64959592A5876B1 = {
+			isa = PBXBuildFile;
+			fileRef = 84821D610EFC933C6D7218D0;
+		};
+		15B99C5BB2441CA842605977 = {
+			isa = PBXBuildFile;
+			fileRef = 21E22E0F0B122B75FEB32F07;
+		};
+		95C1CFA39FD65934C3B28EC1 = {
+			isa = PBXBuildFile;
+			fileRef = DB6B8BAA8C6211B3A6990027;
+		};
+		AD9D25815479E5DD50AA7756 = {
+			isa = PBXBuildFile;
+			fileRef = F20C1306AEB30AB8BBCB7D3A;
+		};
+		C2E5B3C5F56A90FA14E0573B = {
+			isa = PBXBuildFile;
+			fileRef = FC4668D3CAFE8CFAC794439A;
+		};
+		7592F26695EC203924B75C9C = {
+			isa = PBXBuildFile;
+			fileRef = D8E00515D501E490A6DA1BDE;
+		};
+		A3B8D86103EB47B7D9C0C88F = {
+			isa = PBXBuildFile;
+			fileRef = BD5C030E3E13B4E17D5435EA;
+		};
+		7F899C2F3F14FDCB9C9C3B20 = {
+			isa = PBXBuildFile;
+			fileRef = A360C6D33A1DD66973CD42C2;
+		};
+		AD7199BAEA67EABA45339676 = {
+			isa = PBXBuildFile;
+			fileRef = BB6710A4A067A815F2CF35E7;
+		};
+		DA5C863B5DDC82B24D3547BE = {
+			isa = PBXBuildFile;
+			fileRef = 00E9D44AF02C5C60C68CE338;
+		};
+		EC7B2964015CD8658BA2101F = {
+			isa = PBXBuildFile;
+			fileRef = BDB195F288A76E028405F740;
+		};
+		555C8C64E26083E911EF74F8 = {
+			isa = PBXBuildFile;
+			fileRef = EE183DCBFB4F02E09FB3A66A;
+		};
+		40E885EE1717467820F14271 = {
+			isa = PBXBuildFile;
+			fileRef = E3330915F79C33590F862CAD;
+		};
+		6CCEC43997D90AEC4C2FE72A = {
+			isa = PBXBuildFile;
+			fileRef = 566EAC66DF06810E65B5C757;
+		};
+		5E760B8A25DEB6B464C726B2 = {
+			isa = PBXBuildFile;
+			fileRef = 558D84746E21B1AFDA12DF7C;
+		};
+		3FEE292488A255F698703D6A = {
+			isa = PBXBuildFile;
+			fileRef = 4693ED91F709D3ED1322299B;
+		};
+		A4FD558F718C98B4C0F0FAC3 = {
+			isa = PBXBuildFile;
+			fileRef = 6F808ECC818D7FB6F23AC5F6;
+		};
+		92C5527984003D1B51F97174 = {
+			isa = PBXBuildFile;
+			fileRef = 72EDC3AE26F8718001A7C9CE;
+		};
+		8522FC9D6846A530D7F09194 = {
+			isa = PBXBuildFile;
+			fileRef = DC495596F6241DA85863761C;
+		};
+		73A6DC9374C228A58369084F = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7F498FB74292D10DC7BE5FC8,
+				BB596F096D906601F55839F9,
+				3A31EE4D5A50B868FF6B041C,
+				B536A9D59665B7ECC99C80D5,
+				802813C2C64959592A5876B1,
+				15B99C5BB2441CA842605977,
+				95C1CFA39FD65934C3B28EC1,
+				AD9D25815479E5DD50AA7756,
+				C2E5B3C5F56A90FA14E0573B,
+				7592F26695EC203924B75C9C,
+				A3B8D86103EB47B7D9C0C88F,
+				7F899C2F3F14FDCB9C9C3B20,
+				AD7199BAEA67EABA45339676,
+				DA5C863B5DDC82B24D3547BE,
+				EC7B2964015CD8658BA2101F,
+				555C8C64E26083E911EF74F8,
+				40E885EE1717467820F14271,
+				6CCEC43997D90AEC4C2FE72A,
+				5E760B8A25DEB6B464C726B2,
+				3FEE292488A255F698703D6A,
+				A4FD558F718C98B4C0F0FAC3,
+				92C5527984003D1B51F97174,
+				8522FC9D6846A530D7F09194,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8103CFF261A9B4B7434A3B11 = {
+			isa = PBXBuildFile;
+			fileRef = E230687A23D1BCD50869BFDF;
+		};
+		6F7C4BC43E2F8A8D8A93C158 = {
+			isa = PBXBuildFile;
+			fileRef = 31E2ACB44AC6D79AD8D87B6D;
+		};
+		5CFF2CA7B1628592140ABA11 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8103CFF261A9B4B7434A3B11,
+				6F7C4BC43E2F8A8D8A93C158,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E763470DEBFAA3814C68C37F = {
+			isa = PBXBuildFile;
+			fileRef = 8F7582AE7452BB884C2D63AE;
+		};
+		0024E660D3BA60FF1AA27125 = {
+			isa = PBXBuildFile;
+			fileRef = 5672D84C7F6A55B6DF2EE5AD;
+		};
+		828A212F0EE80662B623F904 = {
+			isa = PBXBuildFile;
+			fileRef = 316DEE0FDF73FF7468384F1D;
+		};
+		198213993AF5F5E418AC9F68 = {
+			isa = PBXBuildFile;
+			fileRef = 4EB8299A8E13772D13625888;
+		};
+		8427432491CABFC9BFEE0944 = {
+			isa = PBXBuildFile;
+			productRef = 20ADC18E336E8C94964F8DC5;
+		};
+		AE39E84C95F50F87C2984F1C = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E763470DEBFAA3814C68C37F,
+				0024E660D3BA60FF1AA27125,
+				828A212F0EE80662B623F904,
+				198213993AF5F5E418AC9F68,
+				8427432491CABFC9BFEE0944,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D9CA3A85A3B6F05953202AA0 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-Mac/Resources/ScrollBreakMac.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "ScrollBreak-Mac/Resources/Info.plist";
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.mac";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "ScrollBreak-Mac/Services/ScrollBreakMac-Bridging-Header.h";
+				SWIFT_VERSION = "6.0";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		6A637F635C6050F62C1F7DD1 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "ScrollBreak-Mac/Resources/ScrollBreakMac.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "ScrollBreak-Mac/Resources/Info.plist";
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.scrollbreak.mac";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "ScrollBreak-Mac/Services/ScrollBreakMac-Bridging-Header.h";
+				SWIFT_VERSION = "6.0";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		8AF3D339D756F1BEDFA5CF11 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D9CA3A85A3B6F05953202AA0,
+				6A637F635C6050F62C1F7DD1,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		35B4B202FA14AE459F41CEB0 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8AF3D339D756F1BEDFA5CF11;
+			buildPhases = (
+				73A6DC9374C228A58369084F,
+				AE39E84C95F50F87C2984F1C,
+				5CFF2CA7B1628592140ABA11,
+				BF15394B68B0FCA9D3D6E864,
+				69ACD30E32490D4433FC9CD6,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F0D3E6764AD81967FB8DABC3,
+				C7E68508BC3403EA540D0278,
+			);
+			name = ScrollBreakMac;
+			productName = ScrollBreakMac;
+			productReference = 754B02C992A51178E3E9B4E1;
+			productType = "com.apple.product-type.application";
+			packageProductDependencies = (
+				20ADC18E336E8C94964F8DC5,
+			);
+		};
+		9C38688041CB3FC44CD2758B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		2DB804A37A08B3A5F6BA8EC7 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		458B4083FB4863EBA58A3DBE = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9C38688041CB3FC44CD2758B,
+				2DB804A37A08B3A5F6BA8EC7,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1781F676DEDF5767F3243DB0 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2720;
+			};
+			buildConfigurationList = 458B4083FB4863EBA58A3DBE;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = EDD9036FFF07A7D5E844C435;
+			packageReferences = (
+				2C79C38607F63C0CF2B1C677,
+			);
+			productRefGroup = C4E1BA22244072B6948DC015;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				23EBEB0534B075E0EF8D791D,
+				ED72B0E81EA15220A89523EA,
+				07F5F4C4096C85D4076F0786,
+				CCBA946C8C3585EE5C9BF8F7,
+				DA49043FA7A19AACF1CE05D2,
+				DC0FB8E042365CBAD08B54DD,
+				5CDAEE6B3DB134B54D970298,
+				5BC3EC859189D900EB2AA51C,
+				92F47EB72C0541DF47C9D218,
+				35B4B202FA14AE459F41CEB0,
+			);
+		};
+	};
+	rootObject = 1781F676DEDF5767F3243DB0;
+}
