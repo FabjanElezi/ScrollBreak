@@ -147,7 +147,7 @@ public struct FocusRitualSheet: View {
                     // 4. Blocking & Commitment
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Label("4. Distractions Blocked", systemImage: "hand.raised.shield")
+                            Label("4. Distractions Blocked", systemImage: "checkmark.shield")
                                 .font(.subheadline.weight(.semibold))
                             Spacer()
                             if let onConfigureBlocking {

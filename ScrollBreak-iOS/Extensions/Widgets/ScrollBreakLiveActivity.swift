@@ -93,7 +93,7 @@ struct ScrollBreakLiveActivity: Widget {
                             Spacer()
 
                             if context.attributes.blockedTargetCount > 0 {
-                                Label("\(context.attributes.blockedTargetCount) shielded", systemImage: "hand.raised.shield.fill")
+                                Label("\(context.attributes.blockedTargetCount) shielded", systemImage: "shield.lefthalf.filled")
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(.secondary)
                             }
@@ -336,7 +336,7 @@ private struct LockScreenBannerView: View {
                 if context.attributes.blockedTargetCount > 0 {
                     Label(
                         "\(context.attributes.blockedTargetCount) app/site target\(context.attributes.blockedTargetCount == 1 ? "" : "s") shielded",
-                        systemImage: "hand.raised.shield.fill"
+                        systemImage: "shield.lefthalf.filled"
                     )
                     .font(.caption2)
                     .foregroundStyle(Color.white.opacity(0.72))

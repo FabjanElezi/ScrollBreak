@@ -169,7 +169,7 @@ struct AppBlockingView: View {
     private var freePersonalShortcutsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Free Apple ID Mode", systemImage: "applescript")
+                Label("Free Apple ID Mode", systemImage: "bolt.shield.fill")
                     .font(.headline)
                 Spacer()
                 BlockingStatusPill(isBlocking: store.isBlockingActive, label: "Shortcuts Ready")

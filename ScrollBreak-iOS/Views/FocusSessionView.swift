@@ -249,7 +249,7 @@ struct FocusSessionView: View {
     private var endSessionAntiImpulseSheet: some View {
         NavigationStack {
             VStack(spacing: 20) {
-                Image(systemName: "hand.raised.shield.fill")
+                Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: 42))
                     .foregroundStyle(ScrollBreakTheme.cooldownAmber)
 

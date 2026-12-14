@@ -125,7 +125,7 @@ struct MacFocusSessionView: View {
             let enabledDomains = store.snapshot.blockedDomains.filter(\.isEnabled)
             ForEach(enabledDomains) { rule in
                 HStack {
-                    Image(systemName: "hand.raised.shield.fill")
+                    Image(systemName: "checkmark.shield.fill")
                         .foregroundStyle(ScrollBreakTheme.activeGreen)
                     Text(rule.domain)
                         .font(.subheadline.monospaced())
@@ -173,7 +173,7 @@ struct MacFocusSessionView: View {
 
     private var antiImpulseSheet: some View {
         VStack(spacing: 18) {
-            Image(systemName: "hand.raised.shield.fill")
+            Image(systemName: "checkmark.shield.fill")
                 .font(.system(size: 38))
                 .foregroundStyle(ScrollBreakTheme.cooldownAmber)
 

@@ -50,7 +50,7 @@ struct RootTabView: View {
 
             AppBlockingView(store: store)
                 .tabItem {
-                    Label("Blocking", systemImage: "hand.raised.shield")
+                    Label("Blocking", systemImage: "checkmark.shield")
                 }
                 .tag(MainTab.blocking)
 

@@ -48,7 +48,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         }
 
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: 44, weight: .semibold)
-        let icon = UIImage(systemName: "hand.raised.shield.fill", withConfiguration: symbolConfig)?
+        let icon = UIImage(systemName: "shield.lefthalf.filled", withConfiguration: symbolConfig)?
             .withTintColor(UIColor(red: 0.357, green: 0.486, blue: 0.980, alpha: 1.0), renderingMode: .alwaysOriginal)
 
         return ShieldConfiguration(
