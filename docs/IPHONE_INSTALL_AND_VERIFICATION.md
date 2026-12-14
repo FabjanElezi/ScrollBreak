@@ -14,11 +14,11 @@
 
 ---
 
-## 2. Free Apple ID Option (`ScrollBreakFree` Scheme — $0 / No Paid Account Needed)
+## 2. Personal Team Option (`ScrollBreakFree` Scheme — Apple Shortcuts Mode)
 
-If you do **not** have a paid $99/year Apple Developer Program account:
+If you are signing with a standard Apple ID (Personal Team) rather than an enrolled Apple Developer Program membership:
 - Apple restricts `com.apple.developer.family-controls` (Screen Time APIs), `App Groups`, and `CloudKit` to paid accounts.
-- Use the **`ScrollBreakFree`** scheme instead (`ScrollBreakFree` + `ScrollBreakFreeWidgets`), which has zero paid entitlements so Xcode's **Personal Team** signs and installs it onto your iPhone 15 Pro / Pro Max for free (valid for 7 days per Xcode install; just press `⌘R` again to refresh):
+- Use the **`ScrollBreakFree`** scheme instead (`ScrollBreakFree` + `ScrollBreakFreeWidgets`), which avoids paid-only entitlements so Xcode's **Personal Team** signs and installs it onto your iPhone 15 Pro / Pro Max (valid for 7 days per Xcode install; just press `⌘R` again to refresh):
   1. Open `ScrollBreak.xcodeproj` in Xcode.
   2. Sign in with your free Apple ID under **Xcode → Settings → Accounts**.
   3. Select your Personal Team under **Signing & Capabilities** for **`ScrollBreakFree`** and **`ScrollBreakFreeWidgets`** (change bundle ID prefix if needed).

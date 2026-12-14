@@ -169,13 +169,13 @@ struct AppBlockingView: View {
     private var freePersonalShortcutsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Free Apple ID Mode", systemImage: "bolt.shield.fill")
+                Label("Personal Team Mode", systemImage: "bolt.shield.fill")
                     .font(.headline)
                 Spacer()
                 BlockingStatusPill(isBlocking: store.isBlockingActive, label: "Shortcuts Ready")
             }
 
-            Text("Apple blocks the FamilyControls Screen Time API without a paid $99/yr Developer account. Instead, ScrollBreakFree uses iPhone's built-in Apple Shortcuts Automation to automatically block Instagram & TikTok for free:")
+            Text("Apple restricts the FamilyControls Screen Time API to enrolled Apple Developer Program memberships. Instead, ScrollBreakFree uses iPhone's built-in Apple Shortcuts Automation to automatically block Instagram & TikTok:")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -190,7 +190,7 @@ struct AppBlockingView: View {
 
             Divider()
 
-            Text("You can also pair this with iOS Settings → Screen Time → App Limits (1 min/day on Instagram & TikTok) for native OS locking at zero cost.")
+            Text("You can also pair this with iOS Settings → Screen Time → App Limits (1 min/day on Instagram & TikTok) for native OS locking.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
