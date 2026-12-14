@@ -375,6 +375,17 @@ public final class ScrollBreakStore {
         }
     }
 
+    public func exportBackupData() throws -> Data {
+        try SnapshotTransferCodec().exportJSON(from: snapshot, at: Date())
+    }
+
+    public func importBackupData(_ data: Data) throws {
+        let now = Date()
+        let merged = try SnapshotTransferCodec().mergeBackupData(data, into: snapshot, at: now)
+        persistAndRefresh(merged)
+        ScrollBreakHaptics.success()
+    }
+
     private func persistAndRefresh(_ newSnapshot: SharedStateSnapshot) {
         let currentNow = Date()
         self.now = currentNow

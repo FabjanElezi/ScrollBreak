@@ -1,9 +1,15 @@
 import ScrollBreakCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var store: ScrollBreakStore
+
+    @State private var exportDocument: ScrollBreakBackupDocument?
+    @State private var showExporter = false
+    @State private var showImporter = false
+    @State private var backupMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -138,12 +144,79 @@ struct SettingsSheetView: View {
                         Text("Personal Team installs from Xcode remain valid for 7 days; press Run (⌘R) in Xcode to refresh.")
                     }
                 }
+
+                Section {
+                    Button {
+                        do {
+                            let data = try store.exportBackupData()
+                            exportDocument = ScrollBreakBackupDocument(data: data)
+                            showExporter = true
+                            backupMessage = nil
+                        } catch {
+                            backupMessage = "Export failed: \(error.localizedDescription)"
+                        }
+                    } label: {
+                        Label("Export Backup (.json)", systemImage: "square.and.arrow.up")
+                    }
+
+                    Button {
+                        showImporter = true
+                    } label: {
+                        Label("Import & Merge Backup (.json)", systemImage: "square.and.arrow.down")
+                    }
+
+                    if let backupMessage {
+                        Text(backupMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Local Backup & Device Transfer")
+                } footer: {
+                    Text("Exports schedules, study tasks, missions, and statistics as portable JSON so you can sync via AirDrop or Files.")
+                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                }
+            }
+            .fileExporter(
+                isPresented: $showExporter,
+                document: exportDocument,
+                contentType: .json,
+                defaultFilename: "ScrollBreak-Backup.json"
+            ) { result in
+                switch result {
+                case .success:
+                    backupMessage = "Backup exported successfully."
+                case .failure(let error):
+                    backupMessage = "Export failed: \(error.localizedDescription)"
+                }
+            }
+            .fileImporter(
+                isPresented: $showImporter,
+                allowedContentTypes: [.json],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    guard let url = urls.first else { return }
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer {
+                        if accessed { url.stopAccessingSecurityScopedResource() }
+                    }
+                    do {
+                        let data = try Data(contentsOf: url)
+                        try store.importBackupData(data)
+                        backupMessage = "Backup merged with local tasks, schedules, and stats."
+                    } catch {
+                        backupMessage = "Import failed: \(error.localizedDescription)"
+                    }
+                case .failure(let error):
+                    backupMessage = "Import failed: \(error.localizedDescription)"
                 }
             }
         }

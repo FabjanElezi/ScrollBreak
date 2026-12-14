@@ -129,12 +129,13 @@ struct ProductEvolutionTests {
         #expect(params.preset == .deep)
         #expect(params.objective == "Finish strategic analysis")
 
-        try engine.startSession(
+        _ = try engine.startSession(
             in: &snapshot,
             preset: params.preset,
             title: params.title,
             taskTitle: params.title,
             objective: params.objective,
+            strictMode: false,
             at: start
         )
         let finished = engine.reconcile(snapshot: &snapshot, at: start.addingTimeInterval(95 * 60))

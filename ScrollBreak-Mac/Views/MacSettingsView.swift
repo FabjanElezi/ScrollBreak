@@ -1,8 +1,14 @@
 import ScrollBreakCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct MacSettingsView: View {
     @Bindable var store: MacScrollBreakStore
+
+    @State private var exportDocument: ScrollBreakBackupDocument?
+    @State private var showExporter = false
+    @State private var showImporter = false
+    @State private var backupMessage: String?
 
     var body: some View {
         Form {
@@ -89,8 +95,77 @@ struct MacSettingsView: View {
                     }
                 }
             }
+
+            Section {
+                HStack(spacing: 12) {
+                    Button {
+                        do {
+                            let data = try store.exportBackupData()
+                            exportDocument = ScrollBreakBackupDocument(data: data)
+                            showExporter = true
+                            backupMessage = nil
+                        } catch {
+                            backupMessage = "Export failed: \(error.localizedDescription)"
+                        }
+                    } label: {
+                        Label("Export Backup (.json)", systemImage: "square.and.arrow.up")
+                    }
+
+                    Button {
+                        showImporter = true
+                    } label: {
+                        Label("Import & Merge Backup (.json)", systemImage: "square.and.arrow.down")
+                    }
+                }
+
+                if let backupMessage {
+                    Text(backupMessage)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Local Backup & Device Transfer")
+            } footer: {
+                Text("Exports schedules, blocked domains, study tasks, missions, and statistics for offline backup or iPhone/Mac transfer.")
+            }
         }
         .formStyle(.grouped)
         .padding(20)
+        .fileExporter(
+            isPresented: $showExporter,
+            document: exportDocument,
+            contentType: .json,
+            defaultFilename: "ScrollBreak-Backup.json"
+        ) { result in
+            switch result {
+            case .success:
+                backupMessage = "Backup exported successfully."
+            case .failure(let error):
+                backupMessage = "Export failed: \(error.localizedDescription)"
+            }
+        }
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.json],
+            allowsMultipleSelection: false
+        ) { result in
+            switch result {
+            case .success(let urls):
+                guard let url = urls.first else { return }
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer {
+                    if accessed { url.stopAccessingSecurityScopedResource() }
+                }
+                do {
+                    let data = try Data(contentsOf: url)
+                    try store.importBackupData(data)
+                    backupMessage = "Backup merged with local tasks, schedules, and stats."
+                } catch {
+                    backupMessage = "Import failed: \(error.localizedDescription)"
+                }
+            case .failure(let error):
+                backupMessage = "Import failed: \(error.localizedDescription)"
+            }
+        }
     }
 }
