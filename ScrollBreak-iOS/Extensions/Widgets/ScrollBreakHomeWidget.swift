@@ -147,7 +147,9 @@ private struct ScrollBreakWidgetView: View {
                         .font(.title3.weight(.bold))
                         .foregroundStyle(.white)
                 } else {
-                    Text(timerInterval: Date()...max(Date(), active.targetEndDate), countsDown: true)
+                    let now = Date()
+                    let safeEnd = max(now.addingTimeInterval(1), active.targetEndDate)
+                    Text(timerInterval: now...safeEnd, countsDown: true)
                         .font(.title2.weight(.bold).monospacedDigit())
                         .foregroundStyle(.white)
                 }
@@ -190,7 +192,9 @@ private struct ScrollBreakWidgetView: View {
                             .font(.title2.weight(.bold))
                             .foregroundStyle(.white)
                     } else {
-                        Text(timerInterval: Date()...max(Date(), active.targetEndDate), countsDown: true)
+                        let now = Date()
+                        let safeEnd = max(now.addingTimeInterval(1), active.targetEndDate)
+                        Text(timerInterval: now...safeEnd, countsDown: true)
                             .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
                             .foregroundStyle(.white)
                     }
@@ -257,7 +261,9 @@ private struct ScrollBreakWidgetView: View {
                     Image(systemName: "shield.lefthalf.filled")
                         .widgetAccentable()
                 } currentValueLabel: {
-                    Text(timerInterval: Date()...active.targetEndDate, countsDown: true)
+                    let now = Date()
+                    let safeEnd = max(now.addingTimeInterval(1), active.targetEndDate)
+                    Text(timerInterval: now...safeEnd, countsDown: true)
                         .font(.caption2.weight(.bold).monospacedDigit())
                 }
                 .gaugeStyle(.accessoryCircular)
@@ -289,10 +295,13 @@ private struct ScrollBreakWidgetView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(timerInterval: Date()...max(Date(), active.targetEndDate), countsDown: true)
+                    let now = Date()
+                    let safeEnd = max(now.addingTimeInterval(1), active.targetEndDate)
+                    let safeStart = min(active.startedAt, safeEnd.addingTimeInterval(-1))
+                    Text(timerInterval: now...safeEnd, countsDown: true)
                         .font(.headline.weight(.bold).monospacedDigit())
                     ProgressView(
-                        timerInterval: active.startedAt...max(active.startedAt, active.targetEndDate),
+                        timerInterval: safeStart...safeEnd,
                         countsDown: true
                     )
                     .widgetAccentable()

@@ -11,29 +11,35 @@ struct ScrollBreakLiveActivity: Widget {
                 .activityBackgroundTint(Color(red: 0.051, green: 0.063, blue: 0.094).opacity(0.94))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
-            DynamicIsland {
+            let completed = isCompletedByTime(context)
+            let range = effectiveTimerInterval(for: context)
+
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 5) {
-                            Image(systemName: statusSymbol(context.state.status))
+                            Image(systemName: statusSymbol(context.state.status, completed: completed))
                                 .font(.caption.weight(.bold))
-                                .foregroundStyle(statusColor(context.state.status))
+                                .foregroundStyle(statusColor(context.state.status, completed: completed))
                             Text(context.attributes.taskTitle ?? context.attributes.sessionTitle)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
                         }
-                        Text(statusLabel(context.state.status, strict: context.attributes.strictModeEnabled))
+                        Text(statusLabel(context.state.status, strict: context.attributes.strictModeEnabled, completed: completed))
                             .font(.caption2.weight(.medium))
-                            .foregroundStyle(statusColor(context.state.status))
+                            .foregroundStyle(statusColor(context.state.status, completed: completed))
+                            .lineLimit(1)
                     }
                 }
 
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
-                        countdownText(state: context.state)
+                        countdownText(context: context, completed: completed)
                             .font(.title3.weight(.bold).monospacedDigit())
-                            .foregroundStyle(.white)
+                            .foregroundStyle(completed ? statusColor(context.state.status, completed: true) : .white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                         Text("\(context.attributes.totalMinutes)m block")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
@@ -49,37 +55,39 @@ struct ScrollBreakLiveActivity: Widget {
                                 .lineLimit(1)
                         }
 
-                        if context.state.status == .active || context.state.status == .cooldownPending {
+                        if !completed && (context.state.status == .active || context.state.status == .cooldownPending) {
                             ProgressView(
-                                timerInterval: context.state.startedAt...context.state.targetEndDate,
+                                timerInterval: range,
                                 countsDown: true
                             )
-                            .tint(statusColor(context.state.status))
+                            .tint(statusColor(context.state.status, completed: false))
                         } else {
-                            ProgressView(value: context.state.progress)
-                                .tint(statusColor(context.state.status))
+                            ProgressView(value: completed ? 1.0 : clampedProgress(context.state.progress))
+                                .tint(statusColor(context.state.status, completed: completed))
                         }
 
                         HStack(spacing: 8) {
-                            Button(intent: TogglePauseLiveActivityIntent()) {
-                                Label(
-                                    context.state.status == .paused ? "Resume" : "Pause",
-                                    systemImage: context.state.status == .paused ? "play.fill" : "pause.fill"
-                                )
-                                .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Capsule().fill(Color.white.opacity(0.14)))
-                            }
-                            .buttonStyle(.plain)
-
-                            Link(destination: URL(string: "scrollbreak://focus")!) {
-                                Label("Open", systemImage: "arrow.up.forward")
+                            if !completed {
+                                Button(intent: TogglePauseLiveActivityIntent()) {
+                                    Label(
+                                        context.state.status == .paused ? "Resume" : "Pause",
+                                        systemImage: context.state.status == .paused ? "play.fill" : "pause.fill"
+                                    )
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 6)
-                                    .background(Capsule().fill(statusColor(context.state.status).opacity(0.22)))
-                                    .foregroundStyle(statusColor(context.state.status))
+                                    .background(Capsule().fill(Color.white.opacity(0.14)))
+                                }
+                                .buttonStyle(.plain)
+                            }
+
+                            Link(destination: URL(string: "scrollbreak://focus")!) {
+                                Label(completed ? "Complete in App" : "Open", systemImage: "arrow.up.forward")
+                                    .font(.caption.weight(.semibold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Capsule().fill(statusColor(context.state.status, completed: completed).opacity(0.22)))
+                                    .foregroundStyle(statusColor(context.state.status, completed: completed))
                             }
 
                             Spacer()
@@ -94,43 +102,92 @@ struct ScrollBreakLiveActivity: Widget {
                     .padding(.top, 4)
                 }
             } compactLeading: {
-                HStack(spacing: 4) {
-                    Image(systemName: statusSymbol(context.state.status))
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(statusColor(context.state.status))
-                    CompactProgressRing(state: context.state, tint: statusColor(context.state.status))
+                ZStack {
+                    CompactProgressRing(
+                        state: context.state,
+                        interval: range,
+                        completed: completed,
+                        tint: statusColor(context.state.status, completed: completed)
+                    )
+                    Image(systemName: statusSymbol(context.state.status, completed: completed))
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(statusColor(context.state.status, completed: completed))
                 }
+                .frame(width: 22, height: 22)
             } compactTrailing: {
-                countdownText(state: context.state)
+                countdownText(context: context, completed: completed)
                     .font(.caption2.weight(.bold).monospacedDigit())
-                    .foregroundStyle(.white)
-                    .frame(minWidth: 38)
+                    .foregroundStyle(compactTrailingColor(status: context.state.status, completed: completed))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+                    .multilineTextAlignment(.trailing)
+                    .frame(minWidth: 34, maxWidth: 56, alignment: .trailing)
             } minimal: {
                 ZStack {
-                    CompactProgressRing(state: context.state, tint: statusColor(context.state.status))
-                    Image(systemName: statusSymbol(context.state.status))
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(statusColor(context.state.status))
+                    CompactProgressRing(
+                        state: context.state,
+                        interval: range,
+                        completed: completed,
+                        tint: statusColor(context.state.status, completed: completed)
+                    )
+                    Image(systemName: statusSymbol(context.state.status, completed: completed))
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(statusColor(context.state.status, completed: completed))
                 }
+                .frame(width: 22, height: 22)
             }
             .widgetURL(URL(string: "scrollbreak://focus"))
-            .keylineTint(statusColor(context.state.status))
+            .keylineTint(statusColor(context.state.status, completed: completed))
         }
         .supplementalActivityFamilies([.small])
     }
 
+    private func isCompletedByTime(_ context: ActivityViewContext<ScrollBreakActivityAttributes>) -> Bool {
+        guard context.state.status != .paused else { return false }
+        return context.isStale || Date() >= context.state.targetEndDate
+    }
+
+    private func effectiveTimerInterval(for context: ActivityViewContext<ScrollBreakActivityAttributes>) -> ClosedRange<Date> {
+        let now = Date()
+        let planned = TimeInterval(max(1, context.attributes.totalMinutes) * 60)
+        let safeEnd = max(now.addingTimeInterval(1), context.state.targetEndDate)
+        let anchoredStart = safeEnd.addingTimeInterval(-planned)
+        let safeStart = min(anchoredStart, safeEnd.addingTimeInterval(-1))
+        return safeStart...safeEnd
+    }
+
+    private func clampedProgress(_ progress: Double) -> Double {
+        min(1.0, max(0.0, progress))
+    }
+
     @ViewBuilder
-    private func countdownText(state: ScrollBreakActivityAttributes.ContentState) -> some View {
-        if state.status == .paused {
-            Text(formatRemaining(state.remainingSecondsWhenPaused))
-        } else if Date() >= state.targetEndDate {
-            Text("00:00")
+    private func countdownText(
+        context: ActivityViewContext<ScrollBreakActivityAttributes>,
+        completed: Bool
+    ) -> some View {
+        let now = Date()
+        if context.state.status == .paused {
+            Text(formatRemaining(context.state.remainingSecondsWhenPaused))
+        } else if completed || now >= context.state.targetEndDate {
+            Text("Done")
         } else {
-            Text(timerInterval: Date()...state.targetEndDate, countsDown: true)
+            let safeEnd = max(now.addingTimeInterval(1), context.state.targetEndDate)
+            Text(timerInterval: now...safeEnd, countsDown: true)
         }
     }
 
-    private func statusSymbol(_ status: SessionStatus) -> String {
+    private func compactTrailingColor(status: SessionStatus, completed: Bool) -> Color {
+        if completed {
+            return Color(red: 0.243, green: 0.812, blue: 0.557)
+        }
+        if status == .paused {
+            return Color(red: 0.357, green: 0.486, blue: 0.980)
+        }
+        return .white
+    }
+
+    private func statusSymbol(_ status: SessionStatus, completed: Bool) -> String {
+        if completed { return "checkmark" }
         switch status {
         case .paused: return "pause.fill"
         case .cooldownPending: return "clock.badge.exclamationmark"
@@ -138,7 +195,8 @@ struct ScrollBreakLiveActivity: Widget {
         }
     }
 
-    private func statusColor(_ status: SessionStatus) -> Color {
+    private func statusColor(_ status: SessionStatus, completed: Bool) -> Color {
+        if completed { return Color(red: 0.243, green: 0.812, blue: 0.557) }
         switch status {
         case .paused: return Color(red: 0.357, green: 0.486, blue: 0.980)
         case .cooldownPending: return Color(red: 0.898, green: 0.663, blue: 0.235)
@@ -146,7 +204,8 @@ struct ScrollBreakLiveActivity: Widget {
         }
     }
 
-    private func statusLabel(_ status: SessionStatus, strict: Bool) -> String {
+    private func statusLabel(_ status: SessionStatus, strict: Bool, completed: Bool) -> String {
+        if completed { return "Focus Complete" }
         switch status {
         case .paused: return "Paused · Shields Active"
         case .cooldownPending: return "Cooldown Active"
@@ -162,28 +221,32 @@ struct ScrollBreakLiveActivity: Widget {
 
 private struct CompactProgressRing: View {
     let state: ScrollBreakActivityAttributes.ContentState
+    let interval: ClosedRange<Date>
+    let completed: Bool
     let tint: Color
 
     var body: some View {
-        if state.status == .active || state.status == .cooldownPending, Date() < state.targetEndDate {
+        if !completed && (state.status == .active || state.status == .cooldownPending) && Date() < state.targetEndDate {
             ProgressView(
-                timerInterval: state.startedAt...state.targetEndDate,
+                timerInterval: interval,
                 countsDown: true
             ) {
                 EmptyView()
             } currentValueLabel: {
                 EmptyView()
             }
+            .labelsHidden()
             .progressViewStyle(.circular)
             .tint(tint)
-            .frame(width: 14, height: 14)
+            .frame(width: 20, height: 20)
         } else {
-            ProgressView(value: state.progress) {
+            Gauge(value: completed ? 1.0 : min(1.0, max(0.0, state.progress))) {
                 EmptyView()
             }
-            .progressViewStyle(.circular)
+            .labelsHidden()
+            .gaugeStyle(.accessoryCircularCapacity)
             .tint(tint)
-            .frame(width: 14, height: 14)
+            .frame(width: 20, height: 20)
         }
     }
 }
@@ -192,10 +255,21 @@ private struct LockScreenBannerView: View {
     let context: ActivityViewContext<ScrollBreakActivityAttributes>
 
     private var isCompletedByTime: Bool {
-        context.state.status != .paused && Date() >= context.state.targetEndDate
+        context.state.status != .paused && (context.isStale || Date() >= context.state.targetEndDate)
+    }
+
+    private var effectiveRange: ClosedRange<Date> {
+        let now = Date()
+        let planned = TimeInterval(max(1, context.attributes.totalMinutes) * 60)
+        let safeEnd = max(now.addingTimeInterval(1), context.state.targetEndDate)
+        let safeStart = min(safeEnd.addingTimeInterval(-planned), safeEnd.addingTimeInterval(-1))
+        return safeStart...safeEnd
     }
 
     private var accentColor: Color {
+        if isCompletedByTime {
+            return Color(red: 0.243, green: 0.812, blue: 0.557)
+        }
         switch context.state.status {
         case .paused: return Color(red: 0.357, green: 0.486, blue: 0.980)
         case .cooldownPending: return Color(red: 0.898, green: 0.663, blue: 0.235)
@@ -204,6 +278,8 @@ private struct LockScreenBannerView: View {
     }
 
     var body: some View {
+        let now = Date()
+
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -225,14 +301,17 @@ private struct LockScreenBannerView: View {
                 Group {
                     if context.state.status == .paused {
                         Text(formatRemaining(context.state.remainingSecondsWhenPaused))
-                    } else if isCompletedByTime {
+                    } else if isCompletedByTime || now >= context.state.targetEndDate {
                         Text("Done")
                     } else {
-                        Text(timerInterval: Date()...context.state.targetEndDate, countsDown: true)
+                        let safeEnd = max(now.addingTimeInterval(1), context.state.targetEndDate)
+                        Text(timerInterval: now...safeEnd, countsDown: true)
                     }
                 }
                 .font(.system(size: 28, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             }
 
             if let objective = context.attributes.objective, !objective.isEmpty {
@@ -242,14 +321,14 @@ private struct LockScreenBannerView: View {
                     .lineLimit(2)
             }
 
-            if (context.state.status == .active || context.state.status == .cooldownPending) && !isCompletedByTime {
+            if !isCompletedByTime && (context.state.status == .active || context.state.status == .cooldownPending) {
                 ProgressView(
-                    timerInterval: context.state.startedAt...context.state.targetEndDate,
+                    timerInterval: effectiveRange,
                     countsDown: true
                 )
                 .tint(accentColor)
             } else {
-                ProgressView(value: isCompletedByTime ? 1.0 : context.state.progress)
+                ProgressView(value: isCompletedByTime ? 1.0 : min(1.0, max(0.0, context.state.progress)))
                     .tint(accentColor)
             }
 
@@ -303,7 +382,7 @@ private struct LockScreenBannerView: View {
         case .cooldownPending:
             return "Exit cooldown active"
         default:
-            return context.attributes.strictModeEnabled ? "Strict Mode Active" : "Shielding Active"
+            return context.attributes.strictModeEnabled ? "Strict Mode Active" : "Focus Active"
         }
     }
 

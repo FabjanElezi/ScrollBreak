@@ -106,6 +106,9 @@ public struct FocusRitualSheet: View {
                                     } label: {
                                         Text(task.title)
                                             .font(.subheadline.weight(.medium))
+                                            .lineLimit(1)
+                                            .truncationMode(.tail)
+                                            .frame(maxWidth: 230, alignment: .leading)
                                             .padding(.horizontal, 14)
                                             .padding(.vertical, 9)
                                             .background(
@@ -175,9 +178,21 @@ public struct FocusRitualSheet: View {
                     .scrollBreakCard(padding: 16)
 
                     Button {
+                        var chosenTitle = selectedTask?.title ?? "Study Focus"
+                        let typedNew = newTaskTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if showNewTaskFields && !typedNew.isEmpty {
+                            let created = StudyTask(
+                                title: typedNew,
+                                defaultPreset: selectedPreset,
+                                defaultObjective: objectiveText,
+                                isRecurring: true
+                            )
+                            onSaveNewTask(created)
+                            chosenTitle = created.title
+                        }
                         onStart(
                             selectedPreset,
-                            selectedTask?.title ?? "Study Focus",
+                            chosenTitle,
                             objectiveText,
                             strictMode
                         )

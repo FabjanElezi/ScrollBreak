@@ -66,6 +66,7 @@ public struct StartFocusIntent: AppIntent {
             at: now
         )
         LocalStateStore.shared.saveSnapshot(snapshot, at: now)
+        NotificationCenter.default.post(name: .scrollBreakExternalStateDidChange, object: nil)
 
         #if os(iOS)
         WidgetCenter.shared.reloadAllTimelines()
@@ -88,6 +89,7 @@ public struct PauseFocusIntent: AppIntent {
         var snapshot = LocalStateStore.shared.loadSnapshot()
         try FocusSessionEngine().pauseSession(in: &snapshot, at: now)
         LocalStateStore.shared.saveSnapshot(snapshot, at: now)
+        NotificationCenter.default.post(name: .scrollBreakExternalStateDidChange, object: nil)
         #if os(iOS)
         WidgetCenter.shared.reloadAllTimelines()
         #endif
@@ -108,6 +110,7 @@ public struct ResumeFocusIntent: AppIntent {
         var snapshot = LocalStateStore.shared.loadSnapshot()
         try FocusSessionEngine().resumeSession(in: &snapshot, at: now)
         LocalStateStore.shared.saveSnapshot(snapshot, at: now)
+        NotificationCenter.default.post(name: .scrollBreakExternalStateDidChange, object: nil)
         #if os(iOS)
         WidgetCenter.shared.reloadAllTimelines()
         #endif

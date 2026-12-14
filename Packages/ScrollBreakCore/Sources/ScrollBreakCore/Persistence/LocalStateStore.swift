@@ -183,3 +183,7 @@ public enum BrowserSource: String, Sendable {
     case safari
     case chrome
 }
+
+public extension Notification.Name {
+    static let scrollBreakExternalStateDidChange = Notification.Name("com.scrollbreak.externalStateDidChange")
+}

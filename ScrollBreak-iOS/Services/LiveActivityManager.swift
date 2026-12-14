@@ -7,7 +7,10 @@ import WidgetKit
 @MainActor
 public final class LiveActivityManager {
     public static let shared = LiveActivityManager()
+
+    public private(set) var lastError: String?
     private var activeSessionID: UUID?
+    private var pendingTask: Task<Void, Never>?
 
     private init() {
         self.activeSessionID = Activity<ScrollBreakActivityAttributes>.activities.first?.attributes.sessionID
@@ -23,6 +26,12 @@ public final class LiveActivityManager {
             return
         }
 
+        // Do not start a brand new Live Activity for a session whose timer already expired unless it's paused.
+        if session.status != .paused, session.targetEndDate <= now {
+            endAll()
+            return
+        }
+
         let state = ScrollBreakActivityAttributes.ContentState(
             status: session.status,
             startedAt: session.startedAt,
@@ -31,30 +40,82 @@ public final class LiveActivityManager {
             blockedAttempts: session.blockedAttemptsDuringSession,
             progress: session.progress(at: now)
         )
-        let content = ActivityContent(state: state, staleDate: session.targetEndDate)
+        let staleDate: Date? = session.status == .paused
+            ? nil
+            : max(now.addingTimeInterval(1), session.targetEndDate)
+        let content = ActivityContent(state: state, staleDate: staleDate)
         let targetID = session.id
-
-        if Activity<ScrollBreakActivityAttributes>.activities.contains(where: { $0.attributes.sessionID == targetID }) {
-            activeSessionID = targetID
-            Task.detached {
-                for activity in Activity<ScrollBreakActivityAttributes>.activities where activity.attributes.sessionID == targetID {
-                    await activity.update(content)
-                }
-            }
-            return
-        }
-
-        guard areLiveActivitiesEnabled else { return }
+        let enabled = areLiveActivitiesEnabled
 
         let attributes = ScrollBreakActivityAttributes(
             sessionID: session.id,
             sessionTitle: session.title,
             taskTitle: session.taskTitle,
             objective: session.objective,
-            totalMinutes: Int(session.plannedDurationSeconds / 60),
+            totalMinutes: max(1, Int(session.plannedDurationSeconds / 60)),
             strictModeEnabled: session.antiImpulse.strictModeEnabled,
             blockedTargetCount: blockedTargetCount
         )
+
+        enqueueOperation { [weak self] in
+            let errorMessage = await Self.performActivitySync(
+                targetID: targetID,
+                attributes: attributes,
+                content: content,
+                areLiveActivitiesEnabled: enabled
+            )
+            await MainActor.run {
+                self?.activeSessionID = errorMessage == nil ? targetID : nil
+                self?.lastError = errorMessage
+            }
+        }
+    }
+
+    public func endAll() {
+        activeSessionID = nil
+        enqueueOperation {
+            await Self.performEndAll()
+        }
+    }
+
+    public func reloadHomeWidgets() {
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Chains ActivityKit async operations in strict FIFO order so `endAll()` never races with `request(...)`.
+    private func enqueueOperation(_ work: @escaping @Sendable () async -> Void) {
+        let previous = pendingTask
+        pendingTask = Task.detached(priority: .userInitiated) {
+            await previous?.value
+            await work()
+        }
+    }
+
+    nonisolated private static func performActivitySync(
+        targetID: UUID,
+        attributes: ScrollBreakActivityAttributes,
+        content: ActivityContent<ScrollBreakActivityAttributes.ContentState>,
+        areLiveActivitiesEnabled: Bool
+    ) async -> String? {
+        let existing = Activity<ScrollBreakActivityAttributes>.activities
+        let matching = existing.filter { $0.attributes.sessionID == targetID }
+        let stale = existing.filter { $0.attributes.sessionID != targetID }
+
+        // Remove any leftover activities from older sessions so two pills never compete in Dynamic Island.
+        for oldActivity in stale {
+            await oldActivity.end(nil, dismissalPolicy: .immediate)
+        }
+
+        if !matching.isEmpty {
+            for activity in matching {
+                await activity.update(content)
+            }
+            return nil
+        }
+
+        guard areLiveActivitiesEnabled else {
+            return "Live Activities are disabled in iPhone Settings → ScrollBreak."
+        }
 
         do {
             _ = try Activity.request(
@@ -62,23 +123,17 @@ public final class LiveActivityManager {
                 content: content,
                 pushType: nil
             )
-            activeSessionID = session.id
+            return nil
         } catch {
-            // Live Activities may fail in Simulator or if user disabled them in Settings; fail silently without disrupting focus blocking.
+            return error.localizedDescription
         }
     }
 
-    public func endAll() {
-        activeSessionID = nil
-        guard !Activity<ScrollBreakActivityAttributes>.activities.isEmpty else { return }
-        Task.detached {
-            for activity in Activity<ScrollBreakActivityAttributes>.activities {
-                await activity.end(nil, dismissalPolicy: .immediate)
-            }
+    nonisolated private static func performEndAll() async {
+        let activities = Activity<ScrollBreakActivityAttributes>.activities
+        guard !activities.isEmpty else { return }
+        for activity in activities {
+            await activity.end(nil, dismissalPolicy: .immediate)
         }
-    }
-
-    public func reloadHomeWidgets() {
-        WidgetCenter.shared.reloadAllTimelines()
     }
 }

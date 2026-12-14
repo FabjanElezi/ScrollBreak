@@ -19,12 +19,24 @@ public final class ScrollBreakStore {
     private let statsAggregator = StatisticsAggregator()
     private let syncEngine = CloudKitSyncEngine()
     private var tickerTask: Task<Void, Never>?
+    private var externalChangeObserver: NSObjectProtocol?
 
     public init(screenTime: ScreenTimeManager? = nil) {
         self.screenTime = screenTime ?? ScreenTimeManager()
         self.snapshot = LocalStateStore.shared.loadSnapshot()
         reconcileAndSyncOS(at: Date())
         startTicker()
+        externalChangeObserver = NotificationCenter.default.addObserver(
+            forName: .scrollBreakExternalStateDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.snapshot = LocalStateStore.shared.loadSnapshot()
+                self.reconcileAndSyncOS(at: Date())
+            }
+        }
     }
 
     // MARK: - Derived State
@@ -391,8 +403,15 @@ public final class ScrollBreakStore {
         let currentNow = Date()
         self.now = currentNow
 
-        // Periodically reload extension-written blocked attempts when a session or schedule is active
+        // Periodically reload extension- or intent-written state (attempts, pause/resume from Dynamic Island or Shortcuts)
         let diskSnapshot = LocalStateStore.shared.loadSnapshot()
+        if diskSnapshot.activeSession?.updatedAt != snapshot.activeSession?.updatedAt
+            || diskSnapshot.activeSession?.status != snapshot.activeSession?.status {
+            snapshot = diskSnapshot
+            reconcileAndSyncOS(at: currentNow)
+            return
+        }
+
         var merged = snapshot
         let key = DailyStatistics.dateKey(for: currentNow)
         if let diskStat = diskSnapshot.dailyStats[key],

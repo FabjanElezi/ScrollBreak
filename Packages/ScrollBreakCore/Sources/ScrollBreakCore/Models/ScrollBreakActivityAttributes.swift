@@ -3,7 +3,7 @@ import ActivityKit
 import Foundation
 
 /// Shared ActivityKit attributes rendered on the iOS Lock Screen and Dynamic Island.
-public struct ScrollBreakActivityAttributes: ActivityAttributes {
+public struct ScrollBreakActivityAttributes: ActivityAttributes, Sendable {
     public struct ContentState: Codable, Hashable, Sendable {
         public var status: SessionStatus
         public var startedAt: Date

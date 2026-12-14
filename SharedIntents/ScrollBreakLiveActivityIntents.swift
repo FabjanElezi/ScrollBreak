@@ -20,8 +20,15 @@ public struct TogglePauseLiveActivityIntent: LiveActivityIntent {
         let now = Date()
         let engine = FocusSessionEngine()
         var snapshot = LocalStateStore.shared.loadSnapshot()
+        engine.reconcile(snapshot: &snapshot, at: now)
 
         guard let active = snapshot.activeSession, active.isEnforcingBlock else {
+            LocalStateStore.shared.saveSnapshot(snapshot, at: now)
+            for activity in Activity<ScrollBreakActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+            NotificationCenter.default.post(name: .scrollBreakExternalStateDidChange, object: nil)
+            WidgetCenter.shared.reloadAllTimelines()
             return .result()
         }
 
@@ -41,12 +48,14 @@ public struct TogglePauseLiveActivityIntent: LiveActivityIntent {
                 blockedAttempts: updated.blockedAttemptsDuringSession,
                 progress: updated.progress(at: now)
             )
-            let content = ActivityContent(state: state, staleDate: updated.targetEndDate)
+            let staleDate: Date? = updated.status == .paused ? nil : max(now.addingTimeInterval(1), updated.targetEndDate)
+            let content = ActivityContent(state: state, staleDate: staleDate)
             for activity in Activity<ScrollBreakActivityAttributes>.activities where activity.attributes.sessionID == updated.id {
                 await activity.update(content)
             }
         }
 
+        NotificationCenter.default.post(name: .scrollBreakExternalStateDidChange, object: nil)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }
