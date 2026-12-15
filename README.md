@@ -15,6 +15,7 @@ ScrollBreak is engineered to interrupt compulsive social media usage (such as In
 - **Dynamic Island & Live Activities**: Native `ActivityKit` Live Activities across Compact, Minimal, Expanded, and Lock Screen presentations using system-rendered date timers (`Text(timerInterval:...)`) and interactive App Intent controls (`TogglePauseLiveActivityIntent`).
 - **Home Screen & Lock Screen Widgets**: `WidgetKit` widgets (`systemSmall`, `systemMedium`, `accessoryCircular`, `accessoryRectangular`, `accessoryInline`) displaying daily focus progress, active session timers, and deep links (`scrollbreak://`).
 - **macOS Companion + Menu Bar + Browser Extensions**: Native macOS SwiftUI app and menu bar extra paired with a `declarativeNetRequest` **Safari Web Extension** (`ScrollBreakSafariExtension`) and a **Chrome Manifest V3 Extension** communicating over stdio via `ScrollBreakNativeHost`.
+- **Calendar Study Advisor (`EventKit`)**: Read-only, on-device integration with Apple Calendar that lets you filter which calendars to include, ignores all-day holidays and declined invites, measures Today & Tomorrow busyness, and recommends open focus windows with transition buffers.
 - **Anti-Impulse & Focus Rituals**: Optional 5-minute exit cooldown, Strict Mode commitment periods, intentional scroll-intervention prompts, daily study missions with one-tap focus launch, consistency heatmap analytics, tactile iOS haptics, and context-aware Markdown task extraction (`MarkdownTaskImporter`).
 - **Local-First Architecture, Nearby Sync, iCloud & JSON Backup**: Shared persistence (`LocalStateStore`) using App Groups with Application Support fallback, local peer-to-peer session sync (`NearbyPeerSyncService`), opportunistic CloudKit sync (`CloudKitSyncEngine`), and portable JSON backup export/merge (`SnapshotTransferCodec`). Blocking never depends on internet connectivity.
 
@@ -27,10 +28,10 @@ ScrollBreak/
 ├── Packages/
 │   └── ScrollBreakCore/               # Shared Swift 6 domain models, engines, persistence, sync & unit tests
 │       ├── Sources/ScrollBreakCore/
-│       │   ├── Engine/                # FocusSessionEngine, AntiImpulsePolicy, ScheduleEvaluator, StatisticsAggregator, MarkdownTaskImporter
+│       │   ├── Engine/                # FocusSessionEngine, AntiImpulsePolicy, ScheduleEvaluator, StatisticsAggregator, MarkdownTaskImporter, CalendarStudyAdvisor
 │       │   ├── Models/                # FocusSession, FocusSchedule, BlockedDomainRule, StudyTask, DailyMission, DailyStatistics
 │       │   ├── Persistence/           # LocalStateStore (App Group + Application Support fallback)
-│       │   └── Sync/                  # NearbyPeerSyncService, CloudKitSyncEngine, SnapshotTransferCodec
+│       │   └── Sync/                  # NearbyPeerSyncService, CloudKitSyncEngine, SnapshotTransferCodec, CalendarAccessService
 │       └── Tests/ScrollBreakCoreTests/# Swift Testing suite
 ├── SharedUI/                          # Reusable SwiftUI components, liquid-glass controls, timer ring, heatmap, ritual & intervention sheets
 ├── SharedIntents/                     # App Intents for Apple Shortcuts and interactive Live Activities
