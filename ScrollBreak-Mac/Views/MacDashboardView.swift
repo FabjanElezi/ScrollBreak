@@ -67,6 +67,9 @@ struct MacDashboardView: View {
                                 if store.startFocusSession(forMission: mission) {
                                     openFocus()
                                 }
+                            },
+                            onImportTasks: {
+                                showImportTasks = true
                             }
                         )
                         extensionQuickStatusCard
@@ -181,27 +184,15 @@ struct MacDashboardView: View {
                 }
                 .liquidGlassProminentButton(tint: ScrollBreakTheme.accent)
 
-                HStack(spacing: 10) {
-                    Button {
-                        showFocusRitual = true
-                    } label: {
-                        Label("Focus Ritual", systemImage: "sparkles")
-                            .font(.subheadline.weight(.medium))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                    }
-                    .liquidGlassSecondaryButton()
-
-                    Button {
-                        showImportTasks = true
-                    } label: {
-                        Label("Import .md", systemImage: "doc.badge.plus")
-                            .font(.subheadline.weight(.medium))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                    }
-                    .liquidGlassSecondaryButton()
+                Button {
+                    showFocusRitual = true
+                } label: {
+                    Label("Focus Ritual", systemImage: "sparkles")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                 }
+                .liquidGlassSecondaryButton()
             }
 
             if store.snapshot.preferences.nearbySyncEnabled {

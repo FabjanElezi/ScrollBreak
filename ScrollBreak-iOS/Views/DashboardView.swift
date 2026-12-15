@@ -35,6 +35,9 @@ struct DashboardView: View {
                             if store.startFocusSession(forMission: mission) {
                                 openFocusTab()
                             }
+                        },
+                        onImportTasks: {
+                            showImportTasks = true
                         }
                     )
                     if let next = store.nextScheduledWindow, !store.isBlockingActive {
@@ -200,27 +203,15 @@ struct DashboardView: View {
                 }
                 .liquidGlassProminentButton(tint: ScrollBreakTheme.accent)
 
-                HStack(spacing: 10) {
-                    Button {
-                        showFocusRitual = true
-                    } label: {
-                        Label("Focus Ritual", systemImage: "sparkles")
-                            .font(.subheadline.weight(.medium))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                    }
-                    .liquidGlassSecondaryButton()
-
-                    Button {
-                        showImportTasks = true
-                    } label: {
-                        Label("Import .md", systemImage: "doc.badge.plus")
-                            .font(.subheadline.weight(.medium))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                    }
-                    .liquidGlassSecondaryButton()
+                Button {
+                    showFocusRitual = true
+                } label: {
+                    Label("Focus Ritual", systemImage: "sparkles")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                 }
+                .liquidGlassSecondaryButton()
             }
 
             Text(store.blockingStatusLabel)

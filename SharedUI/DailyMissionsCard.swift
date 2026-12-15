@@ -10,6 +10,7 @@ public struct DailyMissionsCard: View {
     public let onDeleteMission: ((UUID) -> Void)?
     public let onClearCustomMissions: (() -> Void)?
     public let onStartMissionFocus: ((DailyMission) -> Void)?
+    public let onImportTasks: (() -> Void)?
 
     @State private var showAddSheet = false
     @State private var newTitle = ""
@@ -22,7 +23,8 @@ public struct DailyMissionsCard: View {
         onAddMission: @escaping (String, DailyMissionKind, Int) -> Void,
         onDeleteMission: ((UUID) -> Void)? = nil,
         onClearCustomMissions: (() -> Void)? = nil,
-        onStartMissionFocus: ((DailyMission) -> Void)? = nil
+        onStartMissionFocus: ((DailyMission) -> Void)? = nil,
+        onImportTasks: (() -> Void)? = nil
     ) {
         self.missions = missions
         self.onToggleCustomMission = onToggleCustomMission
@@ -30,6 +32,7 @@ public struct DailyMissionsCard: View {
         self.onDeleteMission = onDeleteMission
         self.onClearCustomMissions = onClearCustomMissions
         self.onStartMissionFocus = onStartMissionFocus
+        self.onImportTasks = onImportTasks
     }
 
     private var completedCount: Int {
@@ -57,8 +60,18 @@ public struct DailyMissionsCard: View {
                             onClearCustomMissions()
                         }
                     } label: {
-                        Label("Clear Tasks", systemImage: "trash")
+                        Image(systemName: "trash")
                             .font(.caption.weight(.medium))
+                    }
+                    .liquidGlassSecondaryButton()
+                    .accessibilityLabel("Clear imported tasks")
+                }
+                if let onImportTasks {
+                    Button {
+                        onImportTasks()
+                    } label: {
+                        Label("Import", systemImage: "doc.badge.plus")
+                            .font(.caption.weight(.semibold))
                     }
                     .liquidGlassSecondaryButton()
                 }
