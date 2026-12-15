@@ -22,5 +22,12 @@
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
     <string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>ScrollBreak uses your local network to keep focus sessions and breaks in sync between your Mac and iPhone.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_scrollbreak._tcp</string>
+        <string>_scrollbreak._udp</string>
+    </array>
 </dict>
 </plist>

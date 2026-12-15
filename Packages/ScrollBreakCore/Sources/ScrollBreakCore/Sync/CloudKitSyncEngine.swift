@@ -120,6 +120,15 @@ public actor CloudKitSyncEngine {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
 
+        if let active = snapshot.activeSession,
+           let data = try? encoder.encode(active) {
+            let record = CKRecord(recordType: "ScrollBreakRecord", recordID: CKRecord.ID(recordName: "activeSession", zoneID: recordZone.zoneID))
+            record["kind"] = "activeSession"
+            record["payload"] = data
+            record["updatedAt"] = active.updatedAt
+            records.append(record)
+        }
+
         if let prefData = try? encoder.encode(snapshot.preferences) {
             let record = CKRecord(recordType: "ScrollBreakRecord", recordID: CKRecord.ID(recordName: "preferences", zoneID: recordZone.zoneID))
             record["kind"] = "preferences"
@@ -163,6 +172,16 @@ public actor CloudKitSyncEngine {
             }
 
             switch kind {
+            case "activeSession":
+                if let remoteActive = try? decoder.decode(FocusSession.self, from: payload) {
+                    let temp = PeerSyncPayload(
+                        senderDeviceID: "cloudkit",
+                        senderDeviceName: "iCloud",
+                        sentAt: remoteActive.updatedAt,
+                        from: SharedStateSnapshot(activeSession: remoteActive)
+                    )
+                    merged = PeerSyncMerger().merge(payload: temp, into: merged).snapshot
+                }
             case "preferences":
                 if let remotePrefs = try? decoder.decode(ScrollBreakPreferences.self, from: payload),
                    remotePrefs.updatedAt > merged.preferences.updatedAt {

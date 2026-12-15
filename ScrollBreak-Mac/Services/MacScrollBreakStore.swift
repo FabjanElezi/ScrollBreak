@@ -11,6 +11,7 @@ public final class MacScrollBreakStore {
     public var lastActionError: String?
 
     public let browserBridge: BrowserExtensionService
+    public let nearbySync = NearbyPeerSyncService()
 
     private let engine = FocusSessionEngine()
     private let scheduleEvaluator = ScheduleEvaluator()
@@ -21,8 +22,9 @@ public final class MacScrollBreakStore {
     public init(browserBridge: BrowserExtensionService? = nil) {
         self.browserBridge = browserBridge ?? BrowserExtensionService()
         self.snapshot = LocalStateStore.shared.loadSnapshot()
-        reconcile(at: Date())
+        reconcile(at: Date(), broadcastToPeers: false)
         startTicker()
+        updateNearbySyncState()
     }
 
     // MARK: - Derived State
@@ -41,6 +43,9 @@ public final class MacScrollBreakStore {
 
     public var blockingStatusLabel: String {
         if let active = activeSession, active.isEnforcingBlock {
+            if active.status == .onBreak {
+                return "Break Mode · YouTube Unlocked"
+            }
             return "Blocking Websites · \(active.title)"
         }
         if let sched = activeSchedules.first {
@@ -198,6 +203,43 @@ public final class MacScrollBreakStore {
         }
     }
 
+    public func startBreak(minutes: Int = 15, reason: String = "Eating / Resting Break") {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            try engine.startBreak(in: &updated, minutes: minutes, reason: reason, at: Date())
+            persist(updated)
+            SessionNotificationManager.shared.cancelAllSessionNotifications()
+            if let breakEndsAt = updated.activeSession?.breakEndsAt {
+                SessionNotificationManager.shared.scheduleBreakEnd(
+                    at: breakEndsAt,
+                    enabled: updated.preferences.notificationsEnabled
+                )
+            }
+        } catch {
+            lastActionError = error.localizedDescription
+        }
+    }
+
+    public func endBreak() {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            try engine.endBreak(in: &updated, at: Date())
+            persist(updated)
+            SessionNotificationManager.shared.cancelAllSessionNotifications()
+            if let session = updated.activeSession {
+                SessionNotificationManager.shared.scheduleSessionCompletion(
+                    at: session.targetEndDate,
+                    sessionTitle: session.title,
+                    enabled: updated.preferences.notificationsEnabled
+                )
+            }
+        } catch {
+            lastActionError = error.localizedDescription
+        }
+    }
+
     public func resumeSession() {
         lastActionError = nil
         do {
@@ -281,6 +323,14 @@ public final class MacScrollBreakStore {
         }
     }
 
+    public func toggleDomainBreakAllowance(_ id: UUID, allowDuringBreak: Bool) {
+        var updated = snapshot
+        if let idx = updated.blockedDomains.firstIndex(where: { $0.id == id }) {
+            updated.blockedDomains[idx].allowDuringBreak = allowDuringBreak
+            persist(updated)
+        }
+    }
+
     public func removeDomain(_ id: UUID) {
         var updated = snapshot
         updated.blockedDomains.removeAll { $0.id == id && !$0.isDefault }
@@ -324,6 +374,7 @@ public final class MacScrollBreakStore {
         transform(&updated.preferences)
         updated.preferences.updatedAt = Date()
         persist(updated)
+        updateNearbySyncState()
         Task { await syncWithCloudKit() }
     }
 
@@ -342,6 +393,30 @@ public final class MacScrollBreakStore {
         }
         snapshot = merged
         browserBridge.refreshStatus()
+        updateNearbySyncState()
+    }
+
+    private func updateNearbySyncState() {
+        if snapshot.preferences.nearbySyncEnabled {
+            nearbySync.start(
+                snapshotProvider: { [weak self] in
+                    self?.snapshot ?? LocalStateStore.shared.loadSnapshot()
+                },
+                onRemoteMerge: { [weak self] payload in
+                    self?.applyIncomingPeerPayload(payload)
+                }
+            )
+        } else {
+            nearbySync.stop()
+        }
+    }
+
+    private func applyIncomingPeerPayload(_ payload: PeerSyncPayload) {
+        let now = Date()
+        let result = PeerSyncMerger().merge(payload: payload, into: snapshot, at: now)
+        guard result.didChange else { return }
+        snapshot = result.snapshot
+        reconcile(at: now, broadcastToPeers: false)
     }
 
     public func syncWithCloudKit() async {
@@ -376,16 +451,32 @@ public final class MacScrollBreakStore {
         }
         self.snapshot = mutable
         LocalStateStore.shared.saveSnapshot(mutable, at: currentNow)
+        nearbySync.broadcast(snapshot: mutable, at: currentNow)
     }
 
-    private func reconcile(at currentNow: Date) {
+    private func reconcile(at currentNow: Date, broadcastToPeers: Bool = true) {
         self.now = currentNow
         var updated = snapshot
         let completed = engine.reconcile(snapshot: &updated, at: currentNow)
+        let stateChanged = (updated != snapshot)
         self.snapshot = updated
         LocalStateStore.shared.saveSnapshot(updated, at: currentNow)
         if completed != nil {
             SessionNotificationManager.shared.cancelAllSessionNotifications()
+        } else if let active = updated.activeSession, active.status == .onBreak, let breakEndsAt = active.breakEndsAt {
+            SessionNotificationManager.shared.scheduleBreakEnd(
+                at: breakEndsAt,
+                enabled: updated.preferences.notificationsEnabled
+            )
+        } else if let active = updated.activeSession, active.status == .active || active.status == .cooldownPending {
+            SessionNotificationManager.shared.scheduleSessionCompletion(
+                at: active.targetEndDate,
+                sessionTitle: active.title,
+                enabled: updated.preferences.notificationsEnabled
+            )
+        }
+        if broadcastToPeers && stateChanged {
+            nearbySync.broadcast(snapshot: updated, at: currentNow)
         }
     }
 
@@ -423,9 +514,13 @@ public final class MacScrollBreakStore {
         }
         snapshot = merged
 
-        if let active = snapshot.activeSession, active.isEnforcingBlock, currentNow >= active.targetEndDate {
-            reconcile(at: currentNow)
-            Task { await syncWithCloudKit() }
+        if let active = snapshot.activeSession, active.isEnforcingBlock {
+            if active.status == .onBreak, let breakEndsAt = active.breakEndsAt, currentNow >= breakEndsAt {
+                reconcile(at: currentNow)
+            } else if active.status != .paused && active.status != .onBreak && currentNow >= active.targetEndDate {
+                reconcile(at: currentNow)
+                Task { await syncWithCloudKit() }
+            }
         }
     }
 }

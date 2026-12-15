@@ -9,6 +9,7 @@ public final class SessionNotificationManager {
     private enum NotificationID {
         static let sessionComplete = "scrollbreak.session.complete"
         static let cooldownReady = "scrollbreak.cooldown.ready"
+        static let breakComplete = "scrollbreak.break.complete"
     }
 
     private init() {}
@@ -56,9 +57,27 @@ public final class SessionNotificationManager {
         center.add(request)
     }
 
+    public func scheduleBreakEnd(at endDate: Date, enabled: Bool) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [NotificationID.breakComplete])
+
+        guard enabled else { return }
+        let interval = endDate.timeIntervalSinceNow
+        guard interval > 2 else { return }
+
+        let content = UNMutableNotificationContent()
+        content.title = "Break Finished"
+        content.body = "Your study timer has resumed and YouTube is blocked again."
+        content.sound = .default
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+        let request = UNNotificationRequest(identifier: NotificationID.breakComplete, content: content, trigger: trigger)
+        center.add(request)
+    }
+
     public func cancelAllSessionNotifications() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(
-            withIdentifiers: [NotificationID.sessionComplete, NotificationID.cooldownReady]
+            withIdentifiers: [NotificationID.sessionComplete, NotificationID.cooldownReady, NotificationID.breakComplete]
         )
     }
 }

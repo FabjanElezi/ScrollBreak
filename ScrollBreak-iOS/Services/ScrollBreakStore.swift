@@ -13,6 +13,7 @@ public final class ScrollBreakStore {
     public var lastActionError: String?
 
     public let screenTime: ScreenTimeManager
+    public let nearbySync = NearbyPeerSyncService()
 
     private let engine = FocusSessionEngine()
     private let scheduleEvaluator = ScheduleEvaluator()
@@ -24,8 +25,9 @@ public final class ScrollBreakStore {
     public init(screenTime: ScreenTimeManager? = nil) {
         self.screenTime = screenTime ?? ScreenTimeManager()
         self.snapshot = LocalStateStore.shared.loadSnapshot()
-        reconcileAndSyncOS(at: Date())
+        reconcileAndSyncOS(at: Date(), broadcastToPeers: false)
         startTicker()
+        updateNearbySyncState()
         externalChangeObserver = NotificationCenter.default.addObserver(
             forName: .scrollBreakExternalStateDidChange,
             object: nil,
@@ -34,7 +36,7 @@ public final class ScrollBreakStore {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.snapshot = LocalStateStore.shared.loadSnapshot()
-                self.reconcileAndSyncOS(at: Date())
+                self.reconcileAndSyncOS(at: Date(), broadcastToPeers: true)
             }
         }
     }
@@ -59,6 +61,9 @@ public final class ScrollBreakStore {
 
     public var blockingStatusLabel: String {
         if let active = activeSession, active.isEnforcingBlock {
+            if active.status == .onBreak {
+                return "Break Mode · YouTube Unlocked"
+            }
             if ScreenTimeManager.isFreePersonalSigningBuild {
                 return "Focus Active · \(active.title)"
             } else if screenTime.isShieldAppliedToOS {
@@ -241,6 +246,47 @@ public final class ScrollBreakStore {
         }
     }
 
+    public func startBreak(minutes: Int = 15, reason: String = "Eating / Resting Break") {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            try engine.startBreak(in: &updated, minutes: minutes, reason: reason, at: Date())
+            persistAndRefresh(updated)
+            SessionNotificationManager.shared.cancelAllSessionNotifications()
+            if let breakEndsAt = updated.activeSession?.breakEndsAt {
+                SessionNotificationManager.shared.scheduleBreakEnd(
+                    at: breakEndsAt,
+                    enabled: updated.preferences.notificationsEnabled
+                )
+            }
+            ScrollBreakHaptics.lightTap()
+        } catch {
+            lastActionError = error.localizedDescription
+            ScrollBreakHaptics.warning()
+        }
+    }
+
+    public func endBreak() {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            try engine.endBreak(in: &updated, at: Date())
+            persistAndRefresh(updated)
+            SessionNotificationManager.shared.cancelAllSessionNotifications()
+            if let session = updated.activeSession {
+                SessionNotificationManager.shared.scheduleSessionCompletion(
+                    at: session.targetEndDate,
+                    sessionTitle: session.title,
+                    enabled: updated.preferences.notificationsEnabled
+                )
+            }
+            ScrollBreakHaptics.sessionStarted()
+        } catch {
+            lastActionError = error.localizedDescription
+            ScrollBreakHaptics.warning()
+        }
+    }
+
     public func resumeSession() {
         lastActionError = nil
         do {
@@ -346,7 +392,16 @@ public final class ScrollBreakStore {
         transform(&updated.preferences)
         updated.preferences.updatedAt = Date()
         persistAndRefresh(updated)
+        updateNearbySyncState()
         Task { await syncWithCloudKit() }
+    }
+
+    public func toggleDomainBreakAllowance(_ id: UUID, allowDuringBreak: Bool) {
+        var updated = snapshot
+        if let idx = updated.blockedDomains.firstIndex(where: { $0.id == id }) {
+            updated.blockedDomains[idx].allowDuringBreak = allowDuringBreak
+            persistAndRefresh(updated)
+        }
     }
 
     // MARK: - Lifecycle & Sync
@@ -354,8 +409,32 @@ public final class ScrollBreakStore {
     public func handleSceneDidBecomeActive() {
         // Reload from disk in case ShieldConfiguration / DeviceActivityMonitor extensions updated stats.
         snapshot = LocalStateStore.shared.loadSnapshot()
-        reconcileAndSyncOS(at: Date())
+        reconcileAndSyncOS(at: Date(), broadcastToPeers: true)
+        updateNearbySyncState()
         Task { await syncWithCloudKit() }
+    }
+
+    private func updateNearbySyncState() {
+        if snapshot.preferences.nearbySyncEnabled {
+            nearbySync.start(
+                snapshotProvider: { [weak self] in
+                    self?.snapshot ?? LocalStateStore.shared.loadSnapshot()
+                },
+                onRemoteMerge: { [weak self] payload in
+                    self?.applyIncomingPeerPayload(payload)
+                }
+            )
+        } else {
+            nearbySync.stop()
+        }
+    }
+
+    private func applyIncomingPeerPayload(_ payload: PeerSyncPayload) {
+        let now = Date()
+        let result = PeerSyncMerger().merge(payload: payload, into: snapshot, at: now)
+        guard result.didChange else { return }
+        snapshot = result.snapshot
+        reconcileAndSyncOS(at: now, broadcastToPeers: false)
     }
 
     public func syncWithCloudKit() async {
@@ -406,12 +485,14 @@ public final class ScrollBreakStore {
             at: currentNow
         )
         LiveActivityManager.shared.reloadHomeWidgets()
+        nearbySync.broadcast(snapshot: mutable, at: currentNow)
     }
 
-    private func reconcileAndSyncOS(at currentNow: Date) {
+    private func reconcileAndSyncOS(at currentNow: Date, broadcastToPeers: Bool = true) {
         self.now = currentNow
         var updated = snapshot
         let completed = engine.reconcile(snapshot: &updated, at: currentNow)
+        let stateChanged = (updated != snapshot)
         self.snapshot = updated
         LocalStateStore.shared.saveSnapshot(updated, at: currentNow)
         screenTime.syncEnforcement(
@@ -429,6 +510,11 @@ public final class ScrollBreakStore {
             SessionNotificationManager.shared.cancelAllSessionNotifications()
             ScrollBreakHaptics.success()
             Task { await syncWithCloudKit() }
+        } else if let active = updated.activeSession, active.status == .onBreak, let breakEndsAt = active.breakEndsAt {
+            SessionNotificationManager.shared.scheduleBreakEnd(
+                at: breakEndsAt,
+                enabled: updated.preferences.notificationsEnabled
+            )
         } else if let active = updated.activeSession, active.status == .active || active.status == .cooldownPending {
             SessionNotificationManager.shared.scheduleSessionCompletion(
                 at: active.targetEndDate,
@@ -437,6 +523,9 @@ public final class ScrollBreakStore {
             )
         } else if updated.activeSession?.status == .paused {
             SessionNotificationManager.shared.cancelAllSessionNotifications()
+        }
+        if broadcastToPeers && stateChanged {
+            nearbySync.broadcast(snapshot: updated, at: currentNow)
         }
     }
 
@@ -481,8 +570,12 @@ public final class ScrollBreakStore {
             )
         }
 
-        if let active = snapshot.activeSession, active.isEnforcingBlock, currentNow >= active.targetEndDate {
-            reconcileAndSyncOS(at: currentNow)
+        if let active = snapshot.activeSession, active.isEnforcingBlock {
+            if active.status == .onBreak, let breakEndsAt = active.breakEndsAt, currentNow >= breakEndsAt {
+                reconcileAndSyncOS(at: currentNow)
+            } else if active.status != .paused && active.status != .onBreak && currentNow >= active.targetEndDate {
+                reconcileAndSyncOS(at: currentNow)
+            }
         }
     }
 }

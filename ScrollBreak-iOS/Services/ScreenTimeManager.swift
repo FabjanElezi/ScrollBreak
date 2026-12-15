@@ -26,7 +26,17 @@ public final class ScreenTimeManager {
         didSet {
             persistSelection()
             if isShieldAppliedToOS {
-                applyShieldsNow()
+                applyShieldsNow(isOnBreak: lastKnownBreakState)
+            }
+        }
+    }
+
+    /// Optional secondary selection (e.g. YouTube) temporarily allowed during Eating/Resting Break mode.
+    public var breakAllowedSelection: FamilyActivitySelection {
+        didSet {
+            persistBreakSelection()
+            if isShieldAppliedToOS {
+                applyShieldsNow(isOnBreak: lastKnownBreakState)
             }
         }
     }
@@ -34,6 +44,7 @@ public final class ScreenTimeManager {
     private let store = ManagedSettingsStore(named: .init(ScrollBreakIdentifiers.managedSettingsStoreName))
     private let center = DeviceActivityCenter()
     private var cancellable: AnyCancellable?
+    private var lastKnownBreakState = false
 
     public init() {
         if let data = LocalStateStore.shared.loadFamilyActivitySelectionData(),
@@ -41,6 +52,13 @@ public final class ScreenTimeManager {
             self.selection = decoded
         } else {
             self.selection = FamilyActivitySelection()
+        }
+
+        if let breakData = UserDefaults.standard.data(forKey: "scrollbreak.breakAllowedSelectionData"),
+           let decodedBreak = try? JSONDecoder().decode(FamilyActivitySelection.self, from: breakData) {
+            self.breakAllowedSelection = decodedBreak
+        } else {
+            self.breakAllowedSelection = FamilyActivitySelection()
         }
 
         self.authorizationStatus = Self.isFreePersonalSigningBuild
@@ -98,14 +116,17 @@ public final class ScreenTimeManager {
     public func syncEnforcement(isBlockingActive: Bool, activeSession: FocusSession?, schedules: [FocusSchedule]) {
         refreshDeviceActivitySchedules(activeSession: activeSession, schedules: schedules)
 
+        let isOnBreak = (activeSession?.status == .onBreak)
+        lastKnownBreakState = isOnBreak
+
         if isBlockingActive && isAuthorized && hasSelectedTargets {
-            applyShieldsNow()
+            applyShieldsNow(isOnBreak: isOnBreak)
         } else {
             clearShieldsNow()
         }
     }
 
-    public func applyShieldsNow() {
+    public func applyShieldsNow(isOnBreak: Bool = false) {
         guard isAuthorized else {
             isShieldAppliedToOS = false
             return
@@ -115,12 +136,22 @@ public final class ScreenTimeManager {
             return
         }
 
-        store.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
-        store.shield.applicationCategories = selection.categoryTokens.isEmpty
-            ? nil
-            : .specific(selection.categoryTokens)
-        store.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
-        isShieldAppliedToOS = true
+        if isOnBreak {
+            let apps = selection.applicationTokens.subtracting(breakAllowedSelection.applicationTokens)
+            let cats = selection.categoryTokens.subtracting(breakAllowedSelection.categoryTokens)
+            let domains = selection.webDomainTokens.subtracting(breakAllowedSelection.webDomainTokens)
+            store.shield.applications = apps.isEmpty ? nil : apps
+            store.shield.applicationCategories = cats.isEmpty ? nil : .specific(cats)
+            store.shield.webDomains = domains.isEmpty ? nil : domains
+            isShieldAppliedToOS = !(apps.isEmpty && cats.isEmpty && domains.isEmpty)
+        } else {
+            store.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
+            store.shield.applicationCategories = selection.categoryTokens.isEmpty
+                ? nil
+                : .specific(selection.categoryTokens)
+            store.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
+            isShieldAppliedToOS = true
+        }
     }
 
     public func clearShieldsNow() {
@@ -187,6 +218,11 @@ public final class ScreenTimeManager {
     private func persistSelection() {
         let data = try? JSONEncoder().encode(selection)
         LocalStateStore.shared.saveFamilyActivitySelectionData(data)
+    }
+
+    private func persistBreakSelection() {
+        let data = try? JSONEncoder().encode(breakAllowedSelection)
+        UserDefaults.standard.set(data, forKey: "scrollbreak.breakAllowedSelectionData")
     }
 
     private func describeAuthorizationError(_ error: Error) -> String {

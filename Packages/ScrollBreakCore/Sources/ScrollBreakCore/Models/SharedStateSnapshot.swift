@@ -27,6 +27,7 @@ public struct ScrollBreakPreferences: Codable, Sendable, Equatable {
     public var notificationsEnabled: Bool
     public var appearance: AppearancePreference
     public var iCloudSyncEnabled: Bool
+    public var nearbySyncEnabled: Bool
     public var updatedAt: Date
 
     public init(
@@ -39,6 +40,7 @@ public struct ScrollBreakPreferences: Codable, Sendable, Equatable {
         notificationsEnabled: Bool = true,
         appearance: AppearancePreference = .dark,
         iCloudSyncEnabled: Bool = true,
+        nearbySyncEnabled: Bool = true,
         updatedAt: Date = Date()
     ) {
         self.dailyFocusGoalMinutes = max(15, dailyFocusGoalMinutes)
@@ -50,7 +52,23 @@ public struct ScrollBreakPreferences: Codable, Sendable, Equatable {
         self.notificationsEnabled = notificationsEnabled
         self.appearance = appearance
         self.iCloudSyncEnabled = iCloudSyncEnabled
+        self.nearbySyncEnabled = nearbySyncEnabled
         self.updatedAt = updatedAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        dailyFocusGoalMinutes = try c.decodeIfPresent(Int.self, forKey: .dailyFocusGoalMinutes) ?? 120
+        defaultSessionPreset = try c.decodeIfPresent(SessionPreset.self, forKey: .defaultSessionPreset) ?? .medium
+        cooldownEnabled = try c.decodeIfPresent(Bool.self, forKey: .cooldownEnabled) ?? true
+        cooldownDurationSeconds = try c.decodeIfPresent(TimeInterval.self, forKey: .cooldownDurationSeconds) ?? 300
+        strictModeDefault = try c.decodeIfPresent(Bool.self, forKey: .strictModeDefault) ?? false
+        strictModeCommitmentMinutes = try c.decodeIfPresent(Int.self, forKey: .strictModeCommitmentMinutes) ?? 25
+        notificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? true
+        appearance = try c.decodeIfPresent(AppearancePreference.self, forKey: .appearance) ?? .dark
+        iCloudSyncEnabled = try c.decodeIfPresent(Bool.self, forKey: .iCloudSyncEnabled) ?? true
+        nearbySyncEnabled = try c.decodeIfPresent(Bool.self, forKey: .nearbySyncEnabled) ?? true
+        updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
     }
 }
 
