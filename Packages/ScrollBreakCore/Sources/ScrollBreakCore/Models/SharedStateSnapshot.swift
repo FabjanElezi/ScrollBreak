@@ -67,6 +67,7 @@ public struct SharedStateSnapshot: Codable, Sendable, Equatable {
     public var lastChromeHeartbeat: Date?
     public var lastSafariHeartbeat: Date?
     public var lastSyncDate: Date?
+    public var didSeedYouTubeRules: Bool
 
     public init(
         activeSession: FocusSession? = nil,
@@ -79,7 +80,8 @@ public struct SharedStateSnapshot: Codable, Sendable, Equatable {
         preferences: ScrollBreakPreferences = ScrollBreakPreferences(),
         lastChromeHeartbeat: Date? = nil,
         lastSafariHeartbeat: Date? = nil,
-        lastSyncDate: Date? = nil
+        lastSyncDate: Date? = nil,
+        didSeedYouTubeRules: Bool = true
     ) {
         self.activeSession = activeSession
         self.sessionHistory = sessionHistory
@@ -92,6 +94,7 @@ public struct SharedStateSnapshot: Codable, Sendable, Equatable {
         self.lastChromeHeartbeat = lastChromeHeartbeat
         self.lastSafariHeartbeat = lastSafariHeartbeat
         self.lastSyncDate = lastSyncDate
+        self.didSeedYouTubeRules = didSeedYouTubeRules
     }
 
     public init(from decoder: Decoder) throws {
@@ -107,6 +110,7 @@ public struct SharedStateSnapshot: Codable, Sendable, Equatable {
         lastChromeHeartbeat = try c.decodeIfPresent(Date.self, forKey: .lastChromeHeartbeat)
         lastSafariHeartbeat = try c.decodeIfPresent(Date.self, forKey: .lastSafariHeartbeat)
         lastSyncDate = try c.decodeIfPresent(Date.self, forKey: .lastSyncDate)
+        didSeedYouTubeRules = try c.decodeIfPresent(Bool.self, forKey: .didSeedYouTubeRules) ?? false
     }
 }
 

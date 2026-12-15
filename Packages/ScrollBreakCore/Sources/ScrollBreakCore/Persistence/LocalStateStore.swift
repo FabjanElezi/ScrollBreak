@@ -161,8 +161,16 @@ public final class LocalStateStore: @unchecked Sendable {
 
     private func unlockedLoadSnapshot() -> SharedStateSnapshot {
         guard let data = try? Data(contentsOf: snapshotURL),
-              let decoded = try? decoder.decode(SharedStateSnapshot.self, from: data) else {
+              var decoded = try? decoder.decode(SharedStateSnapshot.self, from: data) else {
             return SharedStateSnapshot()
+        }
+        if !decoded.didSeedYouTubeRules {
+            for rule in BlockedDomainRule.defaultRules() where rule.allowDuringBreak {
+                if !decoded.blockedDomains.contains(where: { $0.domain.caseInsensitiveCompare(rule.domain) == .orderedSame }) {
+                    decoded.blockedDomains.append(rule)
+                }
+            }
+            decoded.didSeedYouTubeRules = true
         }
         return decoded
     }

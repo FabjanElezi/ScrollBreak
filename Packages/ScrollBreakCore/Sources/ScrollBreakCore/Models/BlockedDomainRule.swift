@@ -7,19 +7,33 @@ public struct BlockedDomainRule: Codable, Sendable, Equatable, Identifiable, Has
     public var includeSubdomains: Bool
     public var isEnabled: Bool
     public var isDefault: Bool
+    /// When true, this domain is temporarily unblocked during Eating/Resting Break mode (e.g. YouTube).
+    public var allowDuringBreak: Bool
 
     public init(
         id: UUID = UUID(),
         domain: String,
         includeSubdomains: Bool = true,
         isEnabled: Bool = true,
-        isDefault: Bool = false
+        isDefault: Bool = false,
+        allowDuringBreak: Bool = false
     ) {
         self.id = id
         self.domain = Self.normalizeDomain(domain)
         self.includeSubdomains = includeSubdomains
         self.isEnabled = isEnabled
         self.isDefault = isDefault
+        self.allowDuringBreak = allowDuringBreak
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        domain = try c.decode(String.self, forKey: .domain)
+        includeSubdomains = try c.decode(Bool.self, forKey: .includeSubdomains)
+        isEnabled = try c.decode(Bool.self, forKey: .isEnabled)
+        isDefault = try c.decode(Bool.self, forKey: .isDefault)
+        allowDuringBreak = try c.decodeIfPresent(Bool.self, forKey: .allowDuringBreak) ?? false
     }
 
     /// Normalizes user input such as "https://www.Instagram.com/reels/" -> "instagram.com" or "www.instagram.com".
@@ -65,13 +79,15 @@ public struct BlockedDomainRule: Codable, Sendable, Equatable, Identifiable, Has
         return false
     }
 
-    /// Default core rules for Instagram and TikTok across root and subdomains.
+    /// Default core rules for Instagram, TikTok, and YouTube (with YouTube allowed during breaks).
     public static func defaultRules() -> [BlockedDomainRule] {
         [
-            BlockedDomainRule(domain: "instagram.com", includeSubdomains: true, isEnabled: true, isDefault: true),
-            BlockedDomainRule(domain: "www.instagram.com", includeSubdomains: true, isEnabled: true, isDefault: true),
-            BlockedDomainRule(domain: "tiktok.com", includeSubdomains: true, isEnabled: true, isDefault: true),
-            BlockedDomainRule(domain: "www.tiktok.com", includeSubdomains: true, isEnabled: true, isDefault: true)
+            BlockedDomainRule(domain: "instagram.com", includeSubdomains: true, isEnabled: true, isDefault: true, allowDuringBreak: false),
+            BlockedDomainRule(domain: "www.instagram.com", includeSubdomains: true, isEnabled: true, isDefault: true, allowDuringBreak: false),
+            BlockedDomainRule(domain: "tiktok.com", includeSubdomains: true, isEnabled: true, isDefault: true, allowDuringBreak: false),
+            BlockedDomainRule(domain: "www.tiktok.com", includeSubdomains: true, isEnabled: true, isDefault: true, allowDuringBreak: false),
+            BlockedDomainRule(domain: "youtube.com", includeSubdomains: true, isEnabled: true, isDefault: true, allowDuringBreak: true),
+            BlockedDomainRule(domain: "youtu.be", includeSubdomains: true, isEnabled: true, isDefault: true, allowDuringBreak: true)
         ]
     }
 }

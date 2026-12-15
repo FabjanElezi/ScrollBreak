@@ -108,6 +108,55 @@ public struct FocusSessionEngine: Sendable {
         snapshot.activeSession = session
     }
 
+    /// Starts an Eating/Resting break that freezes the focus countdown and allows break-friendly sites such as YouTube.
+    public func startBreak(
+        in snapshot: inout SharedStateSnapshot,
+        minutes: Int = 15,
+        reason: String = "Eating / Resting",
+        at now: Date = Date()
+    ) throws {
+        reconcile(snapshot: &snapshot, at: now)
+        guard var session = snapshot.activeSession else { throw FocusSessionError.noActiveSession }
+        guard session.status == .active || session.status == .cooldownPending || session.status == .paused else {
+            throw FocusSessionError.invalidTransition
+        }
+
+        if session.status == .paused, let pausedAt = session.pausedAt {
+            let pausedInterval = max(0, now.timeIntervalSince(pausedAt))
+            session.accumulatedPausedSeconds += pausedInterval
+            session.targetEndDate = session.targetEndDate.addingTimeInterval(pausedInterval)
+            session.pausedAt = nil
+        }
+
+        let clampedMinutes = max(1, min(90, minutes))
+        session.status = .onBreak
+        session.breakStartedAt = now
+        session.breakEndsAt = now.addingTimeInterval(TimeInterval(clampedMinutes * 60))
+        session.breakReason = reason
+        session.cooldownRequestedAt = nil
+        session.cooldownExpiresAt = nil
+        session.updatedAt = now
+        snapshot.activeSession = session
+    }
+
+    /// Ends an active break early (or on expiration) and resumes the study focus countdown.
+    public func endBreak(in snapshot: inout SharedStateSnapshot, at now: Date = Date()) throws {
+        guard var session = snapshot.activeSession else { throw FocusSessionError.noActiveSession }
+        guard session.status == .onBreak, let breakStartedAt = session.breakStartedAt else {
+            throw FocusSessionError.invalidTransition
+        }
+
+        let breakInterval = max(0, now.timeIntervalSince(breakStartedAt))
+        session.accumulatedPausedSeconds += breakInterval
+        session.targetEndDate = session.targetEndDate.addingTimeInterval(breakInterval)
+        session.breakStartedAt = nil
+        session.breakEndsAt = nil
+        session.breakReason = nil
+        session.status = .active
+        session.updatedAt = now
+        snapshot.activeSession = session
+    }
+
     /// Initiates the anti-impulse cooldown before allowing an early cancellation.
     public func requestEarlyEndCooldown(in snapshot: inout SharedStateSnapshot, at now: Date = Date()) throws -> EarlyEndEvaluation {
         reconcile(snapshot: &snapshot, at: now)
@@ -120,12 +169,19 @@ public struct FocusSessionEngine: Sendable {
         case .lockedByStrictMode(let unlockDate, _):
             throw FocusSessionError.lockedByStrictMode(unlockDate: unlockDate)
         case .requiresCooldownStart(let cooldownSeconds):
-            // If paused, resume targetEndDate tracking cleanly before starting cooldown
+            // If paused or on break, fold elapsed freeze time before starting cooldown.
             if session.status == .paused, let pausedAt = session.pausedAt {
                 let pausedInterval = max(0, now.timeIntervalSince(pausedAt))
                 session.accumulatedPausedSeconds += pausedInterval
                 session.targetEndDate = session.targetEndDate.addingTimeInterval(pausedInterval)
                 session.pausedAt = nil
+            } else if session.status == .onBreak, let breakStartedAt = session.breakStartedAt {
+                let breakInterval = max(0, now.timeIntervalSince(breakStartedAt))
+                session.accumulatedPausedSeconds += breakInterval
+                session.targetEndDate = session.targetEndDate.addingTimeInterval(breakInterval)
+                session.breakStartedAt = nil
+                session.breakEndsAt = nil
+                session.breakReason = nil
             }
             session.status = .cooldownPending
             session.cooldownRequestedAt = now
@@ -185,10 +241,27 @@ public struct FocusSessionEngine: Sendable {
         }
     }
 
-    /// Reconciles active session completion if `now >= targetEndDate` (handles app relaunch/background recovery).
+    /// Reconciles break expiration and active session completion if `now >= targetEndDate`.
     @discardableResult
     public func reconcile(snapshot: inout SharedStateSnapshot, at now: Date = Date()) -> FocusSession? {
         guard var session = snapshot.activeSession else { return nil }
+
+        // Auto-resume focus when a scheduled Eating/Resting break timer expires.
+        if session.status == .onBreak,
+           let breakStartedAt = session.breakStartedAt,
+           let breakEndsAt = session.breakEndsAt,
+           now >= breakEndsAt {
+            let breakInterval = max(0, breakEndsAt.timeIntervalSince(breakStartedAt))
+            session.accumulatedPausedSeconds += breakInterval
+            session.targetEndDate = session.targetEndDate.addingTimeInterval(breakInterval)
+            session.breakStartedAt = nil
+            session.breakEndsAt = nil
+            session.breakReason = nil
+            session.status = .active
+            session.updatedAt = breakEndsAt
+            snapshot.activeSession = session
+        }
+
         guard session.status == .active || session.status == .cooldownPending else {
             return nil
         }
@@ -307,6 +380,18 @@ public struct FocusSessionEngine: Sendable {
         return !scheduleEvaluator.activeSchedules(in: snapshot.schedules, at: now, calendar: calendar).isEmpty
     }
 
+    /// Determines whether break-exempt apps/sites (such as YouTube) should currently be blocked.
+    public func isYouTubeBlockingActive(in snapshot: SharedStateSnapshot, at now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        var mutable = snapshot
+        reconcile(snapshot: &mutable, at: now)
+        if mutable.activeSession?.status == .onBreak {
+            return false
+        }
+        let youtubeRuleEnabled = mutable.blockedDomains.contains { $0.isEnabled && $0.allowDuringBreak }
+        guard youtubeRuleEnabled else { return false }
+        return isBlockingCurrentlyActive(in: mutable, at: now, calendar: calendar)
+    }
+
     /// Builds a browser extension payload reflecting the current state at `now`.
     public func browserPayload(for snapshot: SharedStateSnapshot, at now: Date = Date(), calendar: Calendar = .current) -> BrowserBlockingPayload {
         var mutable = snapshot
@@ -314,10 +399,22 @@ public struct FocusSessionEngine: Sendable {
 
         let activeSchedules = scheduleEvaluator.activeSchedules(in: mutable.schedules, at: now, calendar: calendar)
         let sessionActive = mutable.activeSession?.isEnforcingBlock == true
-        let isBlocking = sessionActive || !activeSchedules.isEmpty
+        let isOnBreak = mutable.activeSession?.status == .onBreak
+
+        let domains = mutable.blockedDomains
+            .filter { rule in
+                guard rule.isEnabled && rule.isValidHost else { return false }
+                return isOnBreak ? !rule.allowDuringBreak : true
+            }
+            .map(\.domain)
+
+        let isBlocking = (sessionActive || !activeSchedules.isEmpty) && !domains.isEmpty
 
         let reason: String
-        if sessionActive, let session = mutable.activeSession {
+        if isOnBreak, let session = mutable.activeSession {
+            let breakLabel = session.breakReason ?? "Eating / Resting Break"
+            reason = "\(breakLabel) · YouTube unlocked"
+        } else if sessionActive, let session = mutable.activeSession {
             reason = session.title
         } else if let firstSchedule = activeSchedules.first {
             reason = "Schedule: \(firstSchedule.name)"
@@ -338,10 +435,6 @@ public struct FocusSessionEngine: Sendable {
 
         let key = DailyStatistics.dateKey(for: now, calendar: calendar)
         let todayStats = mutable.dailyStats[key]
-
-        let domains = mutable.blockedDomains
-            .filter { $0.isEnabled && $0.isValidHost }
-            .map(\.domain)
 
         return BrowserBlockingPayload(
             isBlockingActive: isBlocking,

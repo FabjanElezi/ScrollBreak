@@ -116,4 +116,38 @@ struct FocusSessionEngineTests {
             Issue.record("Expected cooldownInProgress after strict commitment expires")
         }
     }
+
+    @Test("Break mode unlocks YouTube while keeping Instagram and TikTok blocked, and auto-resumes")
+    func eatingBreakUnlocksYouTubeAndAutoResumes() throws {
+        var snapshot = SharedStateSnapshot()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        _ = try engine.startSession(in: &snapshot, preset: .medium, strictMode: false, at: start)
+
+        // While focusing, YouTube is blocked alongside Instagram and TikTok.
+        let focusPayload = engine.browserPayload(for: snapshot, at: start.addingTimeInterval(60))
+        #expect(focusPayload.isBlockingActive)
+        #expect(focusPayload.blockedDomains.contains("youtube.com"))
+        #expect(focusPayload.blockedDomains.contains("instagram.com"))
+        #expect(engine.isYouTubeBlockingActive(in: snapshot, at: start.addingTimeInterval(60)))
+
+        // Start a 15-minute eating break after 10 minutes of focus.
+        let breakStart = start.addingTimeInterval(10 * 60)
+        try engine.startBreak(in: &snapshot, minutes: 15, reason: "Eating Break", at: breakStart)
+
+        let breakPayload = engine.browserPayload(for: snapshot, at: breakStart.addingTimeInterval(60))
+        #expect(breakPayload.isBlockingActive)
+        #expect(!breakPayload.blockedDomains.contains("youtube.com"))
+        #expect(!breakPayload.blockedDomains.contains("youtu.be"))
+        #expect(breakPayload.blockedDomains.contains("instagram.com"))
+        #expect(breakPayload.blockedDomains.contains("tiktok.com"))
+        #expect(!engine.isYouTubeBlockingActive(in: snapshot, at: breakStart.addingTimeInterval(60)))
+
+        // Reconciling after the 15-minute break ends automatically resumes focus & re-blocks YouTube.
+        let afterBreak = breakStart.addingTimeInterval(16 * 60)
+        engine.reconcile(snapshot: &snapshot, at: afterBreak)
+        #expect(snapshot.activeSession?.status == .active)
+        #expect(engine.isYouTubeBlockingActive(in: snapshot, at: afterBreak))
+        let resumedRemaining = snapshot.activeSession?.remainingSeconds(at: afterBreak) ?? 0
+        #expect(Int(resumedRemaining) == 39 * 60)
+    }
 }

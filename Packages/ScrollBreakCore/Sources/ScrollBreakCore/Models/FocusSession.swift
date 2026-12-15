@@ -34,6 +34,7 @@ public enum SessionPreset: Int, Codable, CaseIterable, Sendable, Identifiable {
 public enum SessionStatus: String, Codable, Sendable, Equatable {
     case active
     case paused
+    case onBreak
     case cooldownPending
     case completed
     case cancelled
@@ -69,6 +70,9 @@ public struct FocusSession: Codable, Sendable, Equatable, Identifiable {
     public var startedAt: Date
     public var targetEndDate: Date
     public var pausedAt: Date?
+    public var breakStartedAt: Date?
+    public var breakEndsAt: Date?
+    public var breakReason: String?
     public var accumulatedPausedSeconds: TimeInterval
     public var cooldownRequestedAt: Date?
     public var cooldownExpiresAt: Date?
@@ -98,6 +102,9 @@ public struct FocusSession: Codable, Sendable, Equatable, Identifiable {
         self.startedAt = startedAt
         self.targetEndDate = startedAt.addingTimeInterval(max(60, plannedDurationSeconds))
         self.pausedAt = nil
+        self.breakStartedAt = nil
+        self.breakEndsAt = nil
+        self.breakReason = nil
         self.accumulatedPausedSeconds = 0
         self.cooldownRequestedAt = nil
         self.cooldownExpiresAt = nil
@@ -120,6 +127,9 @@ public struct FocusSession: Codable, Sendable, Equatable, Identifiable {
         startedAt = try c.decode(Date.self, forKey: .startedAt)
         targetEndDate = try c.decode(Date.self, forKey: .targetEndDate)
         pausedAt = try c.decodeIfPresent(Date.self, forKey: .pausedAt)
+        breakStartedAt = try c.decodeIfPresent(Date.self, forKey: .breakStartedAt)
+        breakEndsAt = try c.decodeIfPresent(Date.self, forKey: .breakEndsAt)
+        breakReason = try c.decodeIfPresent(String.self, forKey: .breakReason)
         accumulatedPausedSeconds = try c.decodeIfPresent(TimeInterval.self, forKey: .accumulatedPausedSeconds) ?? 0
         cooldownRequestedAt = try c.decodeIfPresent(Date.self, forKey: .cooldownRequestedAt)
         cooldownExpiresAt = try c.decodeIfPresent(Date.self, forKey: .cooldownExpiresAt)
@@ -142,14 +152,25 @@ public struct FocusSession: Codable, Sendable, Equatable, Identifiable {
                 return max(0, targetEndDate.timeIntervalSince(now))
             }
             return max(0, targetEndDate.timeIntervalSince(pausedAt))
+        case .onBreak:
+            guard let breakStartedAt else {
+                return max(0, targetEndDate.timeIntervalSince(now))
+            }
+            return max(0, targetEndDate.timeIntervalSince(breakStartedAt))
         case .active, .cooldownPending:
             return max(0, targetEndDate.timeIntervalSince(now))
         }
     }
 
-    /// Elapsed focused seconds (excluding paused time) at a given point in time.
+    /// Remaining seconds for an active Eating/Resting break.
+    public func breakRemainingSeconds(at now: Date) -> TimeInterval {
+        guard status == .onBreak, let breakEndsAt else { return 0 }
+        return max(0, breakEndsAt.timeIntervalSince(now))
+    }
+
+    /// Elapsed focused seconds (excluding paused/break time) at a given point in time.
     public func elapsedFocusedSeconds(at now: Date) -> TimeInterval {
-        let effectiveNow = endedAt ?? pausedAt ?? now
+        let effectiveNow = endedAt ?? pausedAt ?? breakStartedAt ?? now
         let wallElapsed = effectiveNow.timeIntervalSince(startedAt)
         let focused = wallElapsed - accumulatedPausedSeconds
         return min(plannedDurationSeconds, max(0, focused))
@@ -173,10 +194,10 @@ public struct FocusSession: Codable, Sendable, Equatable, Identifiable {
         return startedAt.addingTimeInterval(strictDuration + accumulatedPausedSeconds)
     }
 
-    /// Whether the session is actively enforcing blocking (true for active, paused, or cooldownPending).
+    /// Whether the session is actively enforcing distraction blocking (true for active, paused, onBreak, or cooldownPending).
     public var isEnforcingBlock: Bool {
         switch status {
-        case .active, .paused, .cooldownPending:
+        case .active, .paused, .onBreak, .cooldownPending:
             return true
         case .completed, .cancelled:
             return false

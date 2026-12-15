@@ -9,6 +9,8 @@ public struct ScrollBreakActivityAttributes: ActivityAttributes, Sendable {
         public var startedAt: Date
         public var targetEndDate: Date
         public var remainingSecondsWhenPaused: TimeInterval
+        public var breakEndsAt: Date?
+        public var breakReason: String?
         public var blockedAttempts: Int
         public var progress: Double
 
@@ -17,6 +19,8 @@ public struct ScrollBreakActivityAttributes: ActivityAttributes, Sendable {
             startedAt: Date,
             targetEndDate: Date,
             remainingSecondsWhenPaused: TimeInterval = 0,
+            breakEndsAt: Date? = nil,
+            breakReason: String? = nil,
             blockedAttempts: Int = 0,
             progress: Double = 0
         ) {
@@ -24,6 +28,8 @@ public struct ScrollBreakActivityAttributes: ActivityAttributes, Sendable {
             self.startedAt = startedAt
             self.targetEndDate = targetEndDate
             self.remainingSecondsWhenPaused = remainingSecondsWhenPaused
+            self.breakEndsAt = breakEndsAt
+            self.breakReason = breakReason
             self.blockedAttempts = blockedAttempts
             self.progress = progress
         }
