@@ -26,8 +26,8 @@ public final class LiveActivityManager {
             return
         }
 
-        // Do not start a brand new Live Activity for a session whose timer already expired unless it's paused.
-        if session.status != .paused, session.targetEndDate <= now {
+        // Do not start a brand new Live Activity for a session whose timer already expired unless it's paused or on break.
+        if session.status != .paused && session.status != .onBreak && session.targetEndDate <= now {
             endAll()
             return
         }
@@ -37,12 +37,19 @@ public final class LiveActivityManager {
             startedAt: session.startedAt,
             targetEndDate: session.targetEndDate,
             remainingSecondsWhenPaused: session.remainingSeconds(at: now),
+            breakEndsAt: session.breakEndsAt,
+            breakReason: session.breakReason,
             blockedAttempts: session.blockedAttemptsDuringSession,
             progress: session.progress(at: now)
         )
-        let staleDate: Date? = session.status == .paused
-            ? nil
-            : max(now.addingTimeInterval(1), session.targetEndDate)
+        let staleDate: Date?
+        if session.status == .paused {
+            staleDate = nil
+        } else if session.status == .onBreak, let breakEnd = session.breakEndsAt {
+            staleDate = max(now.addingTimeInterval(1), breakEnd)
+        } else {
+            staleDate = max(now.addingTimeInterval(1), session.targetEndDate)
+        }
         let content = ActivityContent(state: state, staleDate: staleDate)
         let targetID = session.id
         let enabled = areLiveActivitiesEnabled

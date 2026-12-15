@@ -61,6 +61,14 @@ struct ScrollBreakLiveActivity: Widget {
                                 countsDown: true
                             )
                             .tint(statusColor(context.state.status, completed: false))
+                        } else if context.state.status == .onBreak, let breakEnd = context.state.breakEndsAt, Date() < breakEnd {
+                            let safeEnd = max(Date().addingTimeInterval(1), breakEnd)
+                            let safeStart = min(Date(), safeEnd.addingTimeInterval(-1))
+                            ProgressView(
+                                timerInterval: safeStart...safeEnd,
+                                countsDown: true
+                            )
+                            .tint(statusColor(.onBreak, completed: false))
                         } else {
                             ProgressView(value: completed ? 1.0 : clampedProgress(context.state.progress))
                                 .tint(statusColor(context.state.status, completed: completed))
@@ -70,8 +78,8 @@ struct ScrollBreakLiveActivity: Widget {
                             if !completed {
                                 Button(intent: TogglePauseLiveActivityIntent()) {
                                     Label(
-                                        context.state.status == .paused ? "Resume" : "Pause",
-                                        systemImage: context.state.status == .paused ? "play.fill" : "pause.fill"
+                                        context.state.status == .onBreak ? "Resume Focus" : (context.state.status == .paused ? "Resume" : "Pause"),
+                                        systemImage: (context.state.status == .paused || context.state.status == .onBreak) ? "play.fill" : "pause.fill"
                                     )
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 10)
@@ -143,7 +151,7 @@ struct ScrollBreakLiveActivity: Widget {
     }
 
     private func isCompletedByTime(_ context: ActivityViewContext<ScrollBreakActivityAttributes>) -> Bool {
-        guard context.state.status != .paused else { return false }
+        guard context.state.status != .paused && context.state.status != .onBreak else { return false }
         return context.isStale || Date() >= context.state.targetEndDate
     }
 
@@ -166,7 +174,14 @@ struct ScrollBreakLiveActivity: Widget {
         completed: Bool
     ) -> some View {
         let now = Date()
-        if context.state.status == .paused {
+        if context.state.status == .onBreak {
+            if let breakEnd = context.state.breakEndsAt, breakEnd > now {
+                let safeEnd = max(now.addingTimeInterval(1), breakEnd)
+                Text(timerInterval: now...safeEnd, countsDown: true)
+            } else {
+                Text("00:00")
+            }
+        } else if context.state.status == .paused {
             Text(formatRemaining(context.state.remainingSecondsWhenPaused))
         } else if completed || now >= context.state.targetEndDate {
             Text("Done")
@@ -183,6 +198,9 @@ struct ScrollBreakLiveActivity: Widget {
         if status == .paused {
             return Color(red: 0.357, green: 0.486, blue: 0.980)
         }
+        if status == .onBreak {
+            return Color(red: 0.898, green: 0.663, blue: 0.235)
+        }
         return .white
     }
 
@@ -190,6 +208,7 @@ struct ScrollBreakLiveActivity: Widget {
         if completed { return "checkmark" }
         switch status {
         case .paused: return "pause.fill"
+        case .onBreak: return "cup.and.saucer.fill"
         case .cooldownPending: return "clock.badge.exclamationmark"
         default: return "shield.lefthalf.filled"
         }
@@ -199,7 +218,7 @@ struct ScrollBreakLiveActivity: Widget {
         if completed { return Color(red: 0.243, green: 0.812, blue: 0.557) }
         switch status {
         case .paused: return Color(red: 0.357, green: 0.486, blue: 0.980)
-        case .cooldownPending: return Color(red: 0.898, green: 0.663, blue: 0.235)
+        case .onBreak, .cooldownPending: return Color(red: 0.898, green: 0.663, blue: 0.235)
         default: return Color(red: 0.243, green: 0.812, blue: 0.557)
         }
     }
@@ -208,6 +227,7 @@ struct ScrollBreakLiveActivity: Widget {
         if completed { return "Focus Complete" }
         switch status {
         case .paused: return "Paused · Shields Active"
+        case .onBreak: return "Break · YouTube Open"
         case .cooldownPending: return "Cooldown Active"
         default: return strict ? "Strict Mode · Protected" : "Focus Active"
         }
@@ -255,7 +275,7 @@ private struct LockScreenBannerView: View {
     let context: ActivityViewContext<ScrollBreakActivityAttributes>
 
     private var isCompletedByTime: Bool {
-        context.state.status != .paused && (context.isStale || Date() >= context.state.targetEndDate)
+        context.state.status != .paused && context.state.status != .onBreak && (context.isStale || Date() >= context.state.targetEndDate)
     }
 
     private var effectiveRange: ClosedRange<Date> {
@@ -272,7 +292,7 @@ private struct LockScreenBannerView: View {
         }
         switch context.state.status {
         case .paused: return Color(red: 0.357, green: 0.486, blue: 0.980)
-        case .cooldownPending: return Color(red: 0.898, green: 0.663, blue: 0.235)
+        case .onBreak, .cooldownPending: return Color(red: 0.898, green: 0.663, blue: 0.235)
         default: return Color(red: 0.243, green: 0.812, blue: 0.557)
         }
     }
@@ -285,7 +305,7 @@ private struct LockScreenBannerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Label(
                         context.attributes.taskTitle ?? context.attributes.sessionTitle,
-                        systemImage: isCompletedByTime ? "checkmark.circle.fill" : "shield.lefthalf.filled"
+                        systemImage: isCompletedByTime ? "checkmark.circle.fill" : (context.state.status == .onBreak ? "cup.and.saucer.fill" : "shield.lefthalf.filled")
                     )
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
@@ -299,7 +319,14 @@ private struct LockScreenBannerView: View {
                 Spacer()
 
                 Group {
-                    if context.state.status == .paused {
+                    if context.state.status == .onBreak {
+                        if let breakEnd = context.state.breakEndsAt, breakEnd > now {
+                            let safeEnd = max(now.addingTimeInterval(1), breakEnd)
+                            Text(timerInterval: now...safeEnd, countsDown: true)
+                        } else {
+                            Text("00:00")
+                        }
+                    } else if context.state.status == .paused {
                         Text(formatRemaining(context.state.remainingSecondsWhenPaused))
                     } else if isCompletedByTime || now >= context.state.targetEndDate {
                         Text("Done")
@@ -357,8 +384,8 @@ private struct LockScreenBannerView: View {
                 if !isCompletedByTime {
                     Button(intent: TogglePauseLiveActivityIntent()) {
                         Label(
-                            context.state.status == .paused ? "Resume" : "Pause",
-                            systemImage: context.state.status == .paused ? "play.fill" : "pause.fill"
+                            context.state.status == .onBreak ? "Resume Focus" : (context.state.status == .paused ? "Resume" : "Pause"),
+                            systemImage: (context.state.status == .paused || context.state.status == .onBreak) ? "play.fill" : "pause.fill"
                         )
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 10)
@@ -379,6 +406,8 @@ private struct LockScreenBannerView: View {
         switch context.state.status {
         case .paused:
             return "Paused · Apps stay shielded"
+        case .onBreak:
+            return "Eating / Resting Break · YouTube Unlocked"
         case .cooldownPending:
             return "Exit cooldown active"
         default:

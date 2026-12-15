@@ -60,14 +60,41 @@ struct MacFocusSessionView: View {
                 }
             }
 
-            FocusRingView(
-                progress: session.progress(at: store.now),
-                primaryText: ScrollBreakTheme.formatCountdown(session.remainingSeconds(at: store.now)),
-                secondaryText: session.status == .paused ? "Paused · Sites Still Blocked" : (session.taskTitle ?? session.title),
-                isBlockingActive: true,
-                accentColor: session.status == .cooldownPending ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen,
-                size: 252
-            )
+            if session.status == .onBreak {
+                let breakRemaining = session.breakRemainingSeconds(at: store.now)
+                FocusRingView(
+                    progress: min(1.0, max(0.05, breakRemaining / (15 * 60))),
+                    primaryText: ScrollBreakTheme.formatCountdown(breakRemaining),
+                    secondaryText: "Eating / Resting Break · YouTube Open",
+                    isBlockingActive: true,
+                    accentColor: ScrollBreakTheme.cooldownAmber,
+                    size: 252
+                )
+
+                Text("Study timer paused at \(ScrollBreakTheme.formatCountdown(session.remainingSeconds(at: store.now))). Instagram & TikTok stay blocked.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Button {
+                    withAnimation(.smooth) {
+                        store.endBreak()
+                    }
+                } label: {
+                    Label("Resume Focus & Block YouTube", systemImage: "play.fill")
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                }
+                .liquidGlassProminentButton(tint: ScrollBreakTheme.activeGreen)
+            } else {
+                FocusRingView(
+                    progress: session.progress(at: store.now),
+                    primaryText: ScrollBreakTheme.formatCountdown(session.remainingSeconds(at: store.now)),
+                    secondaryText: session.status == .paused ? "Paused · Sites Still Blocked" : (session.taskTitle ?? session.title),
+                    isBlockingActive: true,
+                    accentColor: session.status == .cooldownPending ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen,
+                    size: 252
+                )
+            }
 
             if let objective = session.objective, !objective.isEmpty {
                 Label(objective, systemImage: "scope")
@@ -88,9 +115,25 @@ struct MacFocusSessionView: View {
             .liquidGlassSecondaryButton(tint: ScrollBreakTheme.cooldownAmber)
 
             HStack(spacing: 12) {
+                if session.status != .onBreak {
+                    Menu {
+                        Button("10 min · Rest") { store.startBreak(minutes: 10, reason: "Rest Break") }
+                        Button("15 min · Quick Meal") { store.startBreak(minutes: 15, reason: "Eating Break") }
+                        Button("20 min · Eating") { store.startBreak(minutes: 20, reason: "Eating Break") }
+                        Button("30 min · Long Break") { store.startBreak(minutes: 30, reason: "Meal & Rest") }
+                    } label: {
+                        Label("Take Break", systemImage: "cup.and.saucer.fill")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                    }
+                    .liquidGlassSecondaryButton(tint: ScrollBreakTheme.cooldownAmber)
+                }
+
                 Button {
                     withAnimation(.smooth) {
-                        if session.status == .paused {
+                        if session.status == .onBreak {
+                            store.endBreak()
+                        } else if session.status == .paused {
                             store.resumeSession()
                         } else {
                             store.pauseSession()
@@ -98,8 +141,8 @@ struct MacFocusSessionView: View {
                     }
                 } label: {
                     Label(
-                        session.status == .paused ? "Resume" : "Pause",
-                        systemImage: session.status == .paused ? "play.fill" : "pause.fill"
+                        (session.status == .paused || session.status == .onBreak) ? "Resume" : "Pause",
+                        systemImage: (session.status == .paused || session.status == .onBreak) ? "play.fill" : "pause.fill"
                     )
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -120,19 +163,30 @@ struct MacFocusSessionView: View {
         .scrollBreakCard(padding: 24, cornerRadius: 24)
 
         VStack(alignment: .leading, spacing: 10) {
-            Text("Blocked Websites During This Session")
+            Text(session.status == .onBreak ? "Website Rules (Break Active)" : "Blocked Websites During This Session")
                 .font(.headline)
             let enabledDomains = store.snapshot.blockedDomains.filter(\.isEnabled)
             ForEach(enabledDomains) { rule in
+                let isUnlockedNow = (session.status == .onBreak && rule.allowDuringBreak)
                 HStack {
-                    Image(systemName: "checkmark.shield.fill")
-                        .foregroundStyle(ScrollBreakTheme.activeGreen)
+                    Image(systemName: isUnlockedNow ? "cup.and.saucer.fill" : "checkmark.shield.fill")
+                        .foregroundStyle(isUnlockedNow ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen)
                     Text(rule.domain)
                         .font(.subheadline.monospaced())
                     Spacer()
-                    Text(rule.includeSubdomains ? "+ subdomains" : "exact host")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if isUnlockedNow {
+                        Text("Open on Break")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(ScrollBreakTheme.cooldownAmber)
+                    } else if rule.allowDuringBreak {
+                        Text("Allows Break · \(rule.includeSubdomains ? "+ subdomains" : "exact")")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(rule.includeSubdomains ? "+ subdomains" : "exact host")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }

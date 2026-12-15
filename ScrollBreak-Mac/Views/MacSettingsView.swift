@@ -78,6 +78,22 @@ struct MacSettingsView: View {
                 }
 
                 Toggle(
+                    "Sync Nearby iPhone & Mac",
+                    isOn: Binding(
+                        get: { store.snapshot.preferences.nearbySyncEnabled },
+                        set: { enabled in store.updatePreferences { $0.nearbySyncEnabled = enabled } }
+                    )
+                )
+
+                HStack {
+                    Text("Nearby Device")
+                    Spacer()
+                    Text(store.nearbySync.statusDescription)
+                        .foregroundStyle(store.nearbySync.connectedPeerNames.isEmpty ? Color.secondary : ScrollBreakTheme.activeGreen)
+                        .lineLimit(1)
+                }
+
+                Toggle(
                     "Sync Schedules & Stats via iCloud",
                     isOn: Binding(
                         get: { store.snapshot.preferences.iCloudSyncEnabled },

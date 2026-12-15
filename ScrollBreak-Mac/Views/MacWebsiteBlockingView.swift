@@ -170,6 +170,13 @@ struct MacWebsiteBlockingView: View {
 
                     Spacer()
 
+                    Toggle("Open on Break", isOn: Binding(
+                        get: { rule.allowDuringBreak },
+                        set: { store.toggleDomainBreakAllowance(rule.id, allowDuringBreak: $0) }
+                    ))
+                    .toggleStyle(.checkbox)
+                    .font(.caption2)
+
                     if rule.isDefault {
                         Text("Default")
                             .font(.caption2)
@@ -195,7 +202,7 @@ struct MacWebsiteBlockingView: View {
             Label("Honest Browser Extension Limitations", systemImage: "info.circle")
                 .font(.subheadline.weight(.semibold))
 
-            Text("• Scope: Safari and Chrome extensions enforce declarative network blocking inside those browsers when enabled, including subdomains such as www.instagram.com and www.tiktok.com.")
+            Text("• Scope: Safari and Chrome extensions enforce declarative network blocking inside those browsers when enabled, including instagram.com, tiktok.com, youtube.com, and subdomains. Sites marked Open on Break automatically unlock during Eating/Resting Breaks.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 

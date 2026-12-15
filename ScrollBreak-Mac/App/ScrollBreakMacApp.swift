@@ -27,9 +27,15 @@ struct ScrollBreakMacApp: App {
         } label: {
             if let active = store.activeSession, active.isEnforcingBlock {
                 HStack(spacing: 4) {
-                    Image(systemName: active.status == .paused ? "pause.circle.fill" : "shield.lefthalf.filled")
-                    Text(ScrollBreakTheme.formatCountdown(active.remainingSeconds(at: store.now)))
-                        .monospacedDigit()
+                    if active.status == .onBreak {
+                        Image(systemName: "cup.and.saucer.fill")
+                        Text(ScrollBreakTheme.formatCountdown(active.breakRemainingSeconds(at: store.now)))
+                            .monospacedDigit()
+                    } else {
+                        Image(systemName: active.status == .paused ? "pause.circle.fill" : "shield.lefthalf.filled")
+                        Text(ScrollBreakTheme.formatCountdown(active.remainingSeconds(at: store.now)))
+                            .monospacedDigit()
+                    }
                 }
             } else {
                 Image(systemName: store.isBlockingActive ? "shield.lefthalf.filled" : "shield")

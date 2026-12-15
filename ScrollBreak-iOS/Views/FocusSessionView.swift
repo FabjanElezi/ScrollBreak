@@ -89,14 +89,43 @@ struct FocusSessionView: View {
                 }
             }
 
-            FocusRingView(
-                progress: progress,
-                primaryText: ScrollBreakTheme.formatCountdown(remaining),
-                secondaryText: session.status == .paused ? "Paused · Apps Still Shielded" : (session.taskTitle ?? session.title),
-                isBlockingActive: true,
-                accentColor: session.status == .cooldownPending ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen,
-                size: 252
-            )
+            if session.status == .onBreak {
+                let breakRem = session.breakRemainingSeconds(at: store.now)
+                FocusRingView(
+                    progress: min(1.0, max(0.05, breakRem / (15 * 60))),
+                    primaryText: ScrollBreakTheme.formatCountdown(breakRem),
+                    secondaryText: "Eating / Resting Break · YouTube Open",
+                    isBlockingActive: true,
+                    accentColor: ScrollBreakTheme.cooldownAmber,
+                    size: 252
+                )
+
+                Text("Study timer paused at \(ScrollBreakTheme.formatCountdown(remaining)). Instagram & TikTok stay blocked.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+
+                Button {
+                    withAnimation(.smooth) {
+                        store.endBreak()
+                    }
+                } label: {
+                    Label("Resume Focus & Block YouTube", systemImage: "play.fill")
+                        .font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                }
+                .liquidGlassProminentButton(tint: ScrollBreakTheme.activeGreen)
+            } else {
+                FocusRingView(
+                    progress: progress,
+                    primaryText: ScrollBreakTheme.formatCountdown(remaining),
+                    secondaryText: session.status == .paused ? "Paused · Apps Still Shielded" : (session.taskTitle ?? session.title),
+                    isBlockingActive: true,
+                    accentColor: session.status == .cooldownPending ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen,
+                    size: 252
+                )
+            }
 
             if let objective = session.objective, !objective.isEmpty {
                 Label(objective, systemImage: "scope")
@@ -123,10 +152,27 @@ struct FocusSessionView: View {
             }
             .liquidGlassSecondaryButton(tint: ScrollBreakTheme.cooldownAmber)
 
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
+                if session.status != .onBreak {
+                    Menu {
+                        Button("10 min · Rest") { store.startBreak(minutes: 10, reason: "Rest Break") }
+                        Button("15 min · Quick Meal") { store.startBreak(minutes: 15, reason: "Eating Break") }
+                        Button("20 min · Eating") { store.startBreak(minutes: 20, reason: "Eating Break") }
+                        Button("30 min · Long Break") { store.startBreak(minutes: 30, reason: "Meal & Rest") }
+                    } label: {
+                        Label("Break", systemImage: "cup.and.saucer.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                    }
+                    .liquidGlassSecondaryButton(tint: ScrollBreakTheme.cooldownAmber)
+                }
+
                 Button {
                     withAnimation(.smooth) {
-                        if session.status == .paused {
+                        if session.status == .onBreak {
+                            store.endBreak()
+                        } else if session.status == .paused {
                             store.resumeSession()
                         } else {
                             store.pauseSession()
@@ -134,8 +180,8 @@ struct FocusSessionView: View {
                     }
                 } label: {
                     Label(
-                        session.status == .paused ? "Resume" : "Pause",
-                        systemImage: session.status == .paused ? "play.fill" : "pause.fill"
+                        session.status == .onBreak ? "Resume" : (session.status == .paused ? "Resume" : "Pause"),
+                        systemImage: (session.status == .paused || session.status == .onBreak) ? "play.fill" : "pause.fill"
                     )
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
@@ -147,7 +193,7 @@ struct FocusSessionView: View {
                     confirmCancelChecked = false
                     showEndSessionSheet = true
                 } label: {
-                    Label("End Early", systemImage: "xmark.circle")
+                    Label("End", systemImage: "xmark.circle")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
@@ -214,7 +260,7 @@ struct FocusSessionView: View {
             }
 
             if ScreenTimeManager.isFreePersonalSigningBuild {
-                Text("Free Apple ID Mode: Blocking is enforced via your Apple Shortcuts App-Open Automation for Instagram & TikTok (tap Edit to view setup steps).")
+                Text("Personal Team Shortcuts: Instagram & TikTok block during Focus & Break; YouTube blocks during Focus and automatically unlocks on Break.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if !store.screenTime.isAuthorized {

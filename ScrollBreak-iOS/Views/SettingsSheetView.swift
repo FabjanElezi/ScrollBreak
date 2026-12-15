@@ -103,6 +103,25 @@ struct SettingsSheetView: View {
                 }
 
                 Section {
+                    Toggle(
+                        "Sync Nearby iPhone & Mac",
+                        isOn: Binding(
+                            get: { store.snapshot.preferences.nearbySyncEnabled },
+                            set: { enabled in
+                                store.updatePreferences { $0.nearbySyncEnabled = enabled }
+                            }
+                        )
+                    )
+
+                    HStack {
+                        Text("Nearby Device")
+                        Spacer()
+                        Text(store.nearbySync.statusDescription)
+                            .font(.caption)
+                            .foregroundStyle(store.nearbySync.connectedPeerNames.isEmpty ? Color.secondary : ScrollBreakTheme.activeGreen)
+                            .lineLimit(1)
+                    }
+
                     if ScreenTimeManager.isFreePersonalSigningBuild {
                         HStack {
                             Text("Status")

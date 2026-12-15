@@ -127,16 +127,28 @@ struct DashboardView: View {
     private var timerHeroCard: some View {
         VStack(spacing: 22) {
             if let active = store.activeSession, active.isEnforcingBlock {
-                let remaining = active.remainingSeconds(at: store.now)
-                let progress = active.progress(at: store.now)
-                FocusRingView(
-                    progress: progress,
-                    primaryText: ScrollBreakTheme.formatCountdown(remaining),
-                    secondaryText: active.status == .paused ? "Paused · Shield Active" : active.title,
-                    isBlockingActive: true,
-                    accentColor: active.status == .cooldownPending ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen,
-                    size: 222
-                )
+                if active.status == .onBreak {
+                    let breakRemaining = active.breakRemainingSeconds(at: store.now)
+                    FocusRingView(
+                        progress: min(1.0, max(0.05, breakRemaining / (15 * 60))),
+                        primaryText: ScrollBreakTheme.formatCountdown(breakRemaining),
+                        secondaryText: "Eating / Resting Break · YouTube Open",
+                        isBlockingActive: true,
+                        accentColor: ScrollBreakTheme.cooldownAmber,
+                        size: 222
+                    )
+                } else {
+                    let remaining = active.remainingSeconds(at: store.now)
+                    let progress = active.progress(at: store.now)
+                    FocusRingView(
+                        progress: progress,
+                        primaryText: ScrollBreakTheme.formatCountdown(remaining),
+                        secondaryText: active.status == .paused ? "Paused · Shield Active" : active.title,
+                        isBlockingActive: true,
+                        accentColor: active.status == .cooldownPending ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen,
+                        size: 222
+                    )
+                }
 
                 Button {
                     openFocusTab()
@@ -214,6 +226,18 @@ struct DashboardView: View {
             Text(store.blockingStatusLabel)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
+            if store.snapshot.preferences.nearbySyncEnabled {
+                HStack(spacing: 6) {
+                    Image(systemName: store.nearbySync.connectedPeerNames.isEmpty ? "wifi" : "laptopcomputer.and.iphone")
+                        .font(.caption2)
+                        .foregroundStyle(store.nearbySync.connectedPeerNames.isEmpty ? Color.secondary : ScrollBreakTheme.activeGreen)
+                    Text(store.nearbySync.statusDescription)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
         }
         .scrollBreakCard(padding: 20, cornerRadius: 24)
     }

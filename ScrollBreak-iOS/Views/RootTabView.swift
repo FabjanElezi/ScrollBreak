@@ -136,17 +136,17 @@ private struct ActiveSessionAccessoryBar: View {
         if let active = store.activeSession, active.isEnforcingBlock {
             Button(action: onTap) {
                 HStack(spacing: 10) {
-                    Image(systemName: active.status == .paused ? "pause.circle.fill" : "shield.lefthalf.filled")
-                        .foregroundStyle(ScrollBreakTheme.activeGreen)
+                    Image(systemName: active.status == .onBreak ? "cup.and.saucer.fill" : (active.status == .paused ? "pause.circle.fill" : "shield.lefthalf.filled"))
+                        .foregroundStyle(active.status == .onBreak ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen)
                         .symbolEffect(.pulse, isActive: active.status == .active)
 
-                    Text(active.title)
+                    Text(active.status == .onBreak ? "Break · YouTube Open" : active.title)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
 
                     Spacer()
 
-                    Text(ScrollBreakTheme.formatCountdown(active.remainingSeconds(at: store.now)))
+                    Text(ScrollBreakTheme.formatCountdown(active.status == .onBreak ? active.breakRemainingSeconds(at: store.now) : active.remainingSeconds(at: store.now)))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .contentTransition(.numericText(countsDown: true))
                 }

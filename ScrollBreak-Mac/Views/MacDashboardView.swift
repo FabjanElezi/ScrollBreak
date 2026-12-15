@@ -115,14 +115,26 @@ struct MacDashboardView: View {
     private var timerCard: some View {
         VStack(spacing: 20) {
             if let active = store.activeSession, active.isEnforcingBlock {
-                FocusRingView(
-                    progress: active.progress(at: store.now),
-                    primaryText: ScrollBreakTheme.formatCountdown(active.remainingSeconds(at: store.now)),
-                    secondaryText: active.status == .paused ? "Paused · Sites Blocked" : active.title,
-                    isBlockingActive: true,
-                    accentColor: active.status == .cooldownPending ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen,
-                    size: 214
-                )
+                if active.status == .onBreak {
+                    let breakRemaining = active.breakRemainingSeconds(at: store.now)
+                    FocusRingView(
+                        progress: min(1.0, max(0.05, breakRemaining / (15 * 60))),
+                        primaryText: ScrollBreakTheme.formatCountdown(breakRemaining),
+                        secondaryText: "Eating / Resting Break · YouTube Open",
+                        isBlockingActive: true,
+                        accentColor: ScrollBreakTheme.cooldownAmber,
+                        size: 214
+                    )
+                } else {
+                    FocusRingView(
+                        progress: active.progress(at: store.now),
+                        primaryText: ScrollBreakTheme.formatCountdown(active.remainingSeconds(at: store.now)),
+                        secondaryText: active.status == .paused ? "Paused · Sites Blocked" : active.title,
+                        isBlockingActive: true,
+                        accentColor: active.status == .cooldownPending ? ScrollBreakTheme.cooldownAmber : ScrollBreakTheme.activeGreen,
+                        size: 214
+                    )
+                }
 
                 Button {
                     openFocus()
@@ -189,6 +201,18 @@ struct MacDashboardView: View {
                             .padding(.vertical, 6)
                     }
                     .liquidGlassSecondaryButton()
+                }
+            }
+
+            if store.snapshot.preferences.nearbySyncEnabled {
+                HStack(spacing: 6) {
+                    Image(systemName: store.nearbySync.connectedPeerNames.isEmpty ? "wifi" : "laptopcomputer.and.iphone")
+                        .font(.caption2)
+                        .foregroundStyle(store.nearbySync.connectedPeerNames.isEmpty ? Color.secondary : ScrollBreakTheme.activeGreen)
+                    Text(store.nearbySync.statusDescription)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
         }
