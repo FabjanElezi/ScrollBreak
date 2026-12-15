@@ -32,7 +32,9 @@ public struct TogglePauseLiveActivityIntent: LiveActivityIntent {
             return .result()
         }
 
-        if active.status == .paused {
+        if active.status == .onBreak {
+            try? engine.endBreak(in: &snapshot, at: now)
+        } else if active.status == .paused {
             try? engine.resumeSession(in: &snapshot, at: now)
         } else {
             try? engine.pauseSession(in: &snapshot, at: now)
@@ -45,10 +47,19 @@ public struct TogglePauseLiveActivityIntent: LiveActivityIntent {
                 startedAt: updated.startedAt,
                 targetEndDate: updated.targetEndDate,
                 remainingSecondsWhenPaused: updated.remainingSeconds(at: now),
+                breakEndsAt: updated.breakEndsAt,
+                breakReason: updated.breakReason,
                 blockedAttempts: updated.blockedAttemptsDuringSession,
                 progress: updated.progress(at: now)
             )
-            let staleDate: Date? = updated.status == .paused ? nil : max(now.addingTimeInterval(1), updated.targetEndDate)
+            let staleDate: Date?
+            if updated.status == .paused {
+                staleDate = nil
+            } else if updated.status == .onBreak, let breakEnd = updated.breakEndsAt {
+                staleDate = max(now.addingTimeInterval(1), breakEnd)
+            } else {
+                staleDate = max(now.addingTimeInterval(1), updated.targetEndDate)
+            }
             let content = ActivityContent(state: state, staleDate: staleDate)
             for activity in Activity<ScrollBreakActivityAttributes>.activities where activity.attributes.sessionID == updated.id {
                 await activity.update(content)

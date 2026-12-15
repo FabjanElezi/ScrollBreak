@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ScrollBreak",
-  "description": "Blocks Instagram, TikTok, and distracting sites during active ScrollBreak focus sessions and schedules.",
+  "description": "Blocks Instagram, TikTok, YouTube, and distracting sites during active ScrollBreak focus sessions and schedules.",
   "version": "1.0.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxeualcz7oWT3zXy+cF4qriJd3H/h6gKqgNtsQADVV9tuZkCTEeKaEGDQoSf1LFMHQVTwJcKEa8RNmJ8pXB8msF3ru3JywpAJ4x5sSmYPnFJDJ78cHQLvAnxxQ2Qhftqc/zyoAbU7qpwbc1D4FA6M8x9SMvOI2Jx3ZS2PfXidpEikhdPwpiqdT+mEtfjffLVVUsZIf2kC9kneyAfsRLYujbFydVXLHDFVt6fIV/CzWA5n5PcxV0agNy5Nwqht6X8pAckoIIAq/u+jnuLkTTK248Y74MiBUSe7V4Z0E+etNywzNevQPqj4AUBwcXrcTJcGQOSHxdzZ/52/C/hrrZPqywIDAQAB",
   "icons": {
@@ -32,6 +32,8 @@
   "host_permissions": [
     "*://*.instagram.com/*",
     "*://*.tiktok.com/*",
+    "*://*.youtube.com/*",
+    "*://youtu.be/*",
     "<all_urls>"
   ]
 }

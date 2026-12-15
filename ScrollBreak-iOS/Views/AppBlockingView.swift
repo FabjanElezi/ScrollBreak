@@ -6,6 +6,7 @@ import SwiftUI
 struct AppBlockingView: View {
     @Bindable var store: ScrollBreakStore
     @State private var showPicker = false
+    @State private var showBreakAllowedPicker = false
 
     var body: some View {
         NavigationStack {
@@ -31,6 +32,13 @@ struct AppBlockingView: View {
                 selection: Binding(
                     get: { store.screenTime.selection },
                     set: { store.screenTime.selection = $0 }
+                )
+            )
+            .familyActivityPicker(
+                isPresented: $showBreakAllowedPicker,
+                selection: Binding(
+                    get: { store.screenTime.breakAllowedSelection },
+                    set: { store.screenTime.breakAllowedSelection = $0 }
                 )
             )
         }
@@ -87,7 +95,7 @@ struct AppBlockingView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Blocked Apps & Domains")
                         .font(.headline)
-                    Text("Select Instagram, TikTok, and any other apps to shield.")
+                    Text("Select Instagram, TikTok, YouTube, and other apps to shield.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -141,6 +149,24 @@ struct AppBlockingView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
+
+            Divider()
+
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Allowed During Break (e.g. YouTube)")
+                        .font(.subheadline.weight(.medium))
+                    Text("Apps chosen here stay blocked during focus, then automatically unlock during Eating/Resting Breaks.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Choose") {
+                    showBreakAllowedPicker = true
+                }
+                .font(.caption.weight(.semibold))
+                .liquidGlassSecondaryButton()
+            }
         }
         .scrollBreakCard(padding: 18)
     }
@@ -175,15 +201,22 @@ struct AppBlockingView: View {
                 BlockingStatusPill(isBlocking: store.isBlockingActive, label: "Shortcuts Ready")
             }
 
-            Text("Apple restricts the FamilyControls Screen Time API to enrolled Apple Developer Program memberships. Instead, ScrollBreakFree uses iPhone's built-in Apple Shortcuts Automation to automatically block Instagram & TikTok:")
+            Text("Apple restricts the FamilyControls Screen Time API to enrolled Apple Developer Program memberships. Instead, ScrollBreakFree uses iPhone's built-in Apple Shortcuts Automation to automatically block Instagram, TikTok, and YouTube:")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("1. Open the Apple Shortcuts app on your iPhone → Automation → +.")
-                Text("2. Choose App → select Instagram and TikTok → Is Opened → Run Immediately.")
-                Text("3. Add Action: Is ScrollBreak Blocking Active (ScrollBreakFree).")
-                Text("4. Add If (Yes) → Open App → ScrollBreak (or Go to Home Screen).")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Instagram & TikTok (Always blocked during Focus & Break)")
+                    .font(.caption.weight(.semibold))
+                Text("1. Open Apple Shortcuts → Automation → + → App → select Instagram & TikTok → Is Opened → Run Immediately.")
+                Text("2. Add Action: Is ScrollBreak Blocking Active → If (Yes) → Open App → ScrollBreakFree.")
+
+                Divider().padding(.vertical, 2)
+
+                Text("YouTube (Blocked during Focus, Opens on Break)")
+                    .font(.caption.weight(.semibold))
+                Text("1. Create a second App Automation for YouTube → Is Opened → Run Immediately.")
+                Text("2. Add Action: Is YouTube Blocking Active → If (Yes) → Open App → ScrollBreakFree.")
             }
             .font(.caption)
             .foregroundStyle(.primary)

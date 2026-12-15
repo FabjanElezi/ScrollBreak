@@ -76,6 +76,54 @@ public struct StartFocusIntent: AppIntent {
     }
 }
 
+public enum BreakDurationOption: String, AppEnum, Sendable {
+    case ten = "10"
+    case fifteen = "15"
+    case twenty = "20"
+    case thirty = "30"
+
+    public static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Break Duration")
+    public static let caseDisplayRepresentations: [BreakDurationOption: DisplayRepresentation] = [
+        .ten: "10 minutes (Rest)",
+        .fifteen: "15 minutes (Meal)",
+        .twenty: "20 minutes (Eating)",
+        .thirty: "30 minutes (Long Break)"
+    ]
+
+    var minutes: Int {
+        Int(rawValue) ?? 15
+    }
+}
+
+public struct TakeBreakIntent: AppIntent {
+    public static let title: LocalizedStringResource = "Take Eating/Resting Break"
+    public static let description = IntentDescription("Pauses your study timer for a break and temporarily unlocks YouTube while keeping Instagram and TikTok blocked.")
+    public static let openAppWhenRun: Bool = false
+
+    @Parameter(title: "Break Length", default: .fifteen)
+    public var duration: BreakDurationOption
+
+    public init() {}
+
+    @MainActor
+    public func perform() async throws -> some IntentResult & ProvidesDialog {
+        let now = Date()
+        var snapshot = LocalStateStore.shared.loadSnapshot()
+        try FocusSessionEngine().startBreak(
+            in: &snapshot,
+            minutes: duration.minutes,
+            reason: "Eating / Resting Break",
+            at: now
+        )
+        LocalStateStore.shared.saveSnapshot(snapshot, at: now)
+        NotificationCenter.default.post(name: .scrollBreakExternalStateDidChange, object: nil)
+        #if os(iOS)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+        return .result(dialog: "Started a \(duration.minutes)-minute break. YouTube is now open while Instagram & TikTok stay blocked.")
+    }
+}
+
 public struct PauseFocusIntent: AppIntent {
     public static let title: LocalizedStringResource = "Pause Focus Session"
     public static let description = IntentDescription("Pauses your active ScrollBreak timer while keeping distraction shields active.")
@@ -107,8 +155,13 @@ public struct ResumeFocusIntent: AppIntent {
     @MainActor
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         let now = Date()
+        let engine = FocusSessionEngine()
         var snapshot = LocalStateStore.shared.loadSnapshot()
-        try FocusSessionEngine().resumeSession(in: &snapshot, at: now)
+        if snapshot.activeSession?.status == .onBreak {
+            try engine.endBreak(in: &snapshot, at: now)
+        } else {
+            try engine.resumeSession(in: &snapshot, at: now)
+        }
         LocalStateStore.shared.saveSnapshot(snapshot, at: now)
         NotificationCenter.default.post(name: .scrollBreakExternalStateDidChange, object: nil)
         #if os(iOS)
@@ -136,6 +189,28 @@ public struct IsFocusActiveIntent: AppIntent {
             return .result(value: true, dialog: "Yes, ScrollBreak focus protection is active.")
         } else {
             return .result(value: false, dialog: "No, ScrollBreak is currently in standby.")
+        }
+    }
+}
+
+public struct IsYouTubeBlockedIntent: AppIntent {
+    public static let title: LocalizedStringResource = "Is YouTube Blocking Active"
+    public static let description = IntentDescription("Returns True during study focus sessions/schedules and False during Eating/Resting breaks or standby. Ideal for a YouTube app-open Shortcuts automation.")
+    public static let openAppWhenRun: Bool = false
+
+    public init() {}
+
+    @MainActor
+    public func perform() async throws -> some IntentResult & ReturnsValue<Bool> & ProvidesDialog {
+        let now = Date()
+        let engine = FocusSessionEngine()
+        var snapshot = LocalStateStore.shared.loadSnapshot()
+        engine.reconcile(snapshot: &snapshot, at: now)
+        let blocked = engine.isYouTubeBlockingActive(in: snapshot, at: now)
+        if blocked {
+            return .result(value: true, dialog: "Yes, YouTube is blocked during your study session.")
+        } else {
+            return .result(value: false, dialog: "No, YouTube is allowed right now.")
         }
     }
 }
@@ -197,6 +272,23 @@ public struct ScrollBreakShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Is Blocking Active",
             systemImageName: "checkmark.shield"
+        )
+        AppShortcut(
+            intent: IsYouTubeBlockedIntent(),
+            phrases: [
+                "Is YouTube blocked in \(.applicationName)"
+            ],
+            shortTitle: "Is YouTube Blocked",
+            systemImageName: "play.slash"
+        )
+        AppShortcut(
+            intent: TakeBreakIntent(),
+            phrases: [
+                "Take a break in \(.applicationName)",
+                "Start eating break in \(.applicationName)"
+            ],
+            shortTitle: "Take Break",
+            systemImageName: "cup.and.saucer"
         )
     }
 }

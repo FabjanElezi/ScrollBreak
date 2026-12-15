@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ScrollBreak",
-  "description": "Blocks Instagram, TikTok, and distracting sites during active ScrollBreak focus sessions and schedules.",
+  "description": "Blocks Instagram, TikTok, YouTube, and distracting sites during active ScrollBreak focus sessions and schedules.",
   "version": "1.0.0",
   "icons": {
     "48": "images/icon-48.png",

@@ -5,7 +5,11 @@ const DEFAULT_DOMAINS = [
   "instagram.com",
   "www.instagram.com",
   "tiktok.com",
-  "www.tiktok.com"
+  "www.tiktok.com",
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "youtu.be"
 ];
 
 let lastSyncMs = 0;
