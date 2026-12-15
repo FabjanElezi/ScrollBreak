@@ -2,19 +2,21 @@
 
 A native digital wellbeing system for **iPhone** and **macOS** built with Swift 6, SwiftUI, Apple's Screen Time frameworks (`FamilyControls`, `ManagedSettings`, `ManagedSettingsUI`, `DeviceActivity`), `ActivityKit`, `WidgetKit`, `AppIntents`, a **Safari Web Extension**, and a **Chrome Manifest V3 Extension** backed by a native messaging host.
 
-ScrollBreak is engineered to interrupt compulsive social media usage (such as Instagram and TikTok) during focus sessions and recurring study schedules, while keeping all blocking rules local-first and privacy-preserving.
+ScrollBreak is engineered to interrupt compulsive social media usage (such as Instagram, TikTok, and YouTube) during focus sessions and recurring study schedules, while keeping all blocking rules local-first and privacy-preserving.
 
 ---
 
 ## Highlights
 
-- **iPhone Screen Time Enforcement (`ScrollBreak` scheme)**: Uses `FamilyControls` individual authorization, `FamilyActivityPicker`, `ManagedSettingsStore` shields, custom `ShieldConfigurationDataSource` / `ShieldActionDelegate` extensions, and `DeviceActivityMonitor` background schedule & session expiration enforcement.
-- **Personal Team / Shortcuts Compatibility (`ScrollBreakFree` scheme)**: Dedicated zero-entitlement iOS scheme runnable on a free Apple Personal Team with App Intents (`IsScrollBreakBlockingActiveIntent`, `StartFocusSessionIntent`, `StopFocusSessionIntent`) for Apple Shortcuts personal automations.
+- **Cross-Device Live Sync (iPhone ↔ Mac)**: Uses `MultipeerConnectivity` (`NearbyPeerSyncService`) for instant, zero-configuration sync over local Wi-Fi / Bluetooth (compatible with Personal Team installs), plus CloudKit (`CloudKitSyncEngine`) when enrolled signing is enabled. Starting a study session or taking a break on either iPhone or Mac updates the other immediately.
+- **Eating / Resting Break Mode + YouTube Unlock**: Pause your study timer for a 10–30 minute meal or rest break—YouTube automatically unlocks while Instagram and TikTok remain blocked, and focus protection auto-resumes when the break timer ends.
+- **iPhone Screen Time Enforcement (`ScrollBreak` scheme)**: Uses `FamilyControls` individual authorization, `FamilyActivityPicker` (including break-allowed app selection), `ManagedSettingsStore` shields, custom `ShieldConfigurationDataSource` / `ShieldActionDelegate` extensions, and `DeviceActivityMonitor` background schedule & session expiration enforcement.
+- **Personal Team / Shortcuts Compatibility (`ScrollBreakFree` scheme)**: Dedicated zero-entitlement iOS scheme runnable on a free Apple Personal Team with App Intents (`IsScrollBreakBlockingActiveIntent`, `IsYouTubeBlockedIntent`, `TakeBreakIntent`, `StartFocusIntent`) for Apple Shortcuts personal automations.
 - **Dynamic Island & Live Activities**: Native `ActivityKit` Live Activities across Compact, Minimal, Expanded, and Lock Screen presentations using system-rendered date timers (`Text(timerInterval:...)`) and interactive App Intent controls (`TogglePauseLiveActivityIntent`).
 - **Home Screen & Lock Screen Widgets**: `WidgetKit` widgets (`systemSmall`, `systemMedium`, `accessoryCircular`, `accessoryRectangular`, `accessoryInline`) displaying daily focus progress, active session timers, and deep links (`scrollbreak://`).
 - **macOS Companion + Menu Bar + Browser Extensions**: Native macOS SwiftUI app and menu bar extra paired with a `declarativeNetRequest` **Safari Web Extension** (`ScrollBreakSafariExtension`) and a **Chrome Manifest V3 Extension** communicating over stdio via `ScrollBreakNativeHost`.
 - **Anti-Impulse & Focus Rituals**: Optional 5-minute exit cooldown, Strict Mode commitment periods, intentional scroll-intervention prompts, daily study missions with one-tap focus launch, consistency heatmap analytics, tactile iOS haptics, and context-aware Markdown task extraction (`MarkdownTaskImporter`).
-- **Local-First Architecture, iCloud & JSON Backup Transfer**: Shared persistence (`LocalStateStore`) using App Groups with Application Support fallback, opportunistic CloudKit sync (`CloudKitSyncEngine`), and portable JSON backup export/merge (`SnapshotTransferCodec`) across iPhone and Mac. Blocking never depends on network connectivity.
+- **Local-First Architecture, Nearby Sync, iCloud & JSON Backup**: Shared persistence (`LocalStateStore`) using App Groups with Application Support fallback, local peer-to-peer session sync (`NearbyPeerSyncService`), opportunistic CloudKit sync (`CloudKitSyncEngine`), and portable JSON backup export/merge (`SnapshotTransferCodec`). Blocking never depends on internet connectivity.
 
 ---
 
@@ -28,7 +30,7 @@ ScrollBreak/
 │       │   ├── Engine/                # FocusSessionEngine, AntiImpulsePolicy, ScheduleEvaluator, StatisticsAggregator, MarkdownTaskImporter
 │       │   ├── Models/                # FocusSession, FocusSchedule, BlockedDomainRule, StudyTask, DailyMission, DailyStatistics
 │       │   ├── Persistence/           # LocalStateStore (App Group + Application Support fallback)
-│       │   └── Sync/                  # CloudKitSyncEngine, SnapshotTransferCodec
+│       │   └── Sync/                  # NearbyPeerSyncService, CloudKitSyncEngine, SnapshotTransferCodec
 │       └── Tests/ScrollBreakCoreTests/# Swift Testing suite
 ├── SharedUI/                          # Reusable SwiftUI components, liquid-glass controls, timer ring, heatmap, ritual & intervention sheets
 ├── SharedIntents/                     # App Intents for Apple Shortcuts and interactive Live Activities
