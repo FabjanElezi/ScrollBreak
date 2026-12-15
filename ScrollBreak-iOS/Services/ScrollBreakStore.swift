@@ -14,6 +14,7 @@ public final class ScrollBreakStore {
 
     public let screenTime: ScreenTimeManager
     public let nearbySync = NearbyPeerSyncService()
+    public let calendarService = CalendarAccessService()
 
     private let engine = FocusSessionEngine()
     private let scheduleEvaluator = ScheduleEvaluator()
@@ -411,6 +412,7 @@ public final class ScrollBreakStore {
         snapshot = LocalStateStore.shared.loadSnapshot()
         reconcileAndSyncOS(at: Date(), broadcastToPeers: true)
         updateNearbySyncState()
+        calendarService.refreshPermissionAndAnalyzeIfAuthorized()
         Task { await syncWithCloudKit() }
     }
 

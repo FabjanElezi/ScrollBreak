@@ -12,6 +12,7 @@ public final class MacScrollBreakStore {
 
     public let browserBridge: BrowserExtensionService
     public let nearbySync = NearbyPeerSyncService()
+    public let calendarService = CalendarAccessService()
 
     private let engine = FocusSessionEngine()
     private let scheduleEvaluator = ScheduleEvaluator()
@@ -394,6 +395,7 @@ public final class MacScrollBreakStore {
         snapshot = merged
         browserBridge.refreshStatus()
         updateNearbySyncState()
+        calendarService.refreshPermissionAndAnalyzeIfAuthorized()
     }
 
     private func updateNearbySyncState() {

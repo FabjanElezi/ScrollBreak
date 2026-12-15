@@ -24,6 +24,10 @@
     <string>$(MACOSX_DEPLOYMENT_TARGET)</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>ScrollBreak uses your local network to keep focus sessions and breaks in sync between your Mac and iPhone.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>ScrollBreak reads your selected calendars locally to measure how busy your day is and suggest open study windows without modifying or importing events.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>ScrollBreak reads your selected calendars locally to suggest open study windows.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_scrollbreak._tcp</string>

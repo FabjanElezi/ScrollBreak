@@ -54,7 +54,7 @@ struct RootTabView: View {
                 }
                 .tag(MainTab.blocking)
 
-            ScheduleView(store: store)
+            ScheduleView(store: store, openFocusTab: { selectedTab = .focus })
                 .tabItem {
                     Label("Schedule", systemImage: "calendar.badge.clock")
                 }

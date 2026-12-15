@@ -65,7 +65,7 @@ struct MacRootView: View {
                     case .websites:
                         MacWebsiteBlockingView(store: store)
                     case .schedules:
-                        MacScheduleView(store: store)
+                        MacScheduleView(store: store, openFocus: { selection = .focus })
                     case .statistics:
                         MacStatisticsView(store: store)
                     case .settings:

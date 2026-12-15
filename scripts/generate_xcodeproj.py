@@ -128,6 +128,7 @@ def build_project():
         "SharedUI/FocusRitualSheet.swift",
         "SharedUI/ScrollInterventionSheet.swift",
         "SharedUI/ImportMarkdownTasksSheet.swift",
+        "SharedUI/CalendarAdvisorCard.swift",
         "SharedIntents/ScrollBreakAppIntents.swift",
         "SharedIntents/ScrollBreakLiveActivityIntents.swift",
     ]

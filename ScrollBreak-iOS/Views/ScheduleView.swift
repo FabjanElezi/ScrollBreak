@@ -3,12 +3,35 @@ import SwiftUI
 
 struct ScheduleView: View {
     @Bindable var store: ScrollBreakStore
+    var openFocusTab: (() -> Void)? = nil
     @State private var editingSchedule: FocusSchedule?
     @State private var isCreatingNew = false
 
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    CalendarAdvisorCard(
+                        calendarService: store.calendarService,
+                        existingSchedules: store.snapshot.schedules,
+                        hasActiveSession: store.activeSession != nil,
+                        onScheduleSuggestion: { created in
+                            store.upsertSchedule(created)
+                        },
+                        onStartSuggestedSession: { preset, title in
+                            store.startFocusSession(
+                                preset: preset,
+                                strictMode: store.snapshot.preferences.strictModeDefault,
+                                title: title
+                            )
+                            openFocusTab?()
+                        }
+                    )
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+
                 if let error = store.screenTime.lastDeviceActivityError {
                     Section {
                         Text("DeviceActivity scheduling notice: \(error)")
@@ -56,6 +79,9 @@ struct ScheduleView: View {
                         Image(systemName: "plus")
                     }
                 }
+            }
+            .onAppear {
+                store.calendarService.refreshPermissionAndAnalyzeIfAuthorized()
             }
             .sheet(item: $editingSchedule) { schedule in
                 ScheduleEditorSheet(schedule: schedule) { updated in

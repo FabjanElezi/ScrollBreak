@@ -4,6 +4,7 @@ import SwiftUI
 struct MacScheduleView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var store: MacScrollBreakStore
+    var openFocus: (() -> Void)? = nil
     @State private var editingSchedule: FocusSchedule?
     @State private var showNewSheet = false
 
@@ -26,6 +27,23 @@ struct MacScheduleView: View {
                     }
                     .liquidGlassProminentButton(tint: ScrollBreakTheme.accent)
                 }
+
+                CalendarAdvisorCard(
+                    calendarService: store.calendarService,
+                    existingSchedules: store.snapshot.schedules,
+                    hasActiveSession: store.activeSession != nil,
+                    onScheduleSuggestion: { created in
+                        store.upsertSchedule(created)
+                    },
+                    onStartSuggestedSession: { preset, title in
+                        store.startFocusSession(
+                            preset: preset,
+                            strictMode: store.snapshot.preferences.strictModeDefault,
+                            title: title
+                        )
+                        openFocus?()
+                    }
+                )
 
                 ForEach(store.snapshot.schedules) { schedule in
                     let isActive = store.activeSchedules.contains(where: { $0.id == schedule.id })
@@ -74,6 +92,9 @@ struct MacScheduleView: View {
                 }
             }
             .padding(28)
+        }
+        .onAppear {
+            store.calendarService.refreshPermissionAndAnalyzeIfAuthorized()
         }
         .sheet(item: $editingSchedule) { schedule in
             MacScheduleEditorSheet(schedule: schedule) { updated in
