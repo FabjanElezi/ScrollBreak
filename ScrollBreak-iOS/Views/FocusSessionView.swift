@@ -53,6 +53,8 @@ struct FocusSessionView: View {
                 if let session = store.activeSession {
                     ScrollInterventionSheet(
                         session: session,
+                        scrollPassMinutes: 5,
+                        strictLockRemaining: session.strictUnlockDate.map { max(0, $0.timeIntervalSince(store.now)) },
                         onReturnToStudy: {
                             store.recordIntervention(returnedToStudy: true)
                         },
@@ -60,6 +62,9 @@ struct FocusSessionView: View {
                             store.recordIntervention(returnedToStudy: false)
                             confirmCancelChecked = false
                             showEndSessionSheet = true
+                        },
+                        onUnlockScrollPass: {
+                            store.grantScrollPass(minutes: 5)
                         }
                     )
                 }
@@ -87,6 +92,27 @@ struct FocusSessionView: View {
                         .padding(.vertical, 5)
                         .liquidGlassCapsule(tint: ScrollBreakTheme.accent)
                 }
+            }
+
+            if store.isScrollPassActive {
+                HStack(spacing: 10) {
+                    Image(systemName: "character.book.closed")
+                        .foregroundStyle(ScrollBreakTheme.cooldownAmber)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Scroll Pass Active · \(ScrollBreakTheme.formatCountdown(store.scrollPassRemainingSeconds))")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Apps are temporarily unlocked until this timer ends.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Block Now") {
+                        store.endScrollPassEarly()
+                    }
+                    .font(.caption.weight(.semibold))
+                    .liquidGlassSecondaryButton(tint: ScrollBreakTheme.activeGreen)
+                }
+                .scrollBreakCard(padding: 12)
             }
 
             if session.status == .onBreak {
@@ -170,7 +196,28 @@ struct FocusSessionView: View {
 
                 Button {
                     withAnimation(.smooth) {
-                        if session.status == .onBreak {
+                        if store.isScrollPassActive {
+                HStack(spacing: 10) {
+                    Image(systemName: "character.book.closed")
+                        .foregroundStyle(ScrollBreakTheme.cooldownAmber)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Scroll Pass Active · \(ScrollBreakTheme.formatCountdown(store.scrollPassRemainingSeconds))")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Apps are temporarily unlocked until this timer ends.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Block Now") {
+                        store.endScrollPassEarly()
+                    }
+                    .font(.caption.weight(.semibold))
+                    .liquidGlassSecondaryButton(tint: ScrollBreakTheme.activeGreen)
+                }
+                .scrollBreakCard(padding: 12)
+            }
+
+            if session.status == .onBreak {
                             store.endBreak()
                         } else if session.status == .paused {
                             store.resumeSession()

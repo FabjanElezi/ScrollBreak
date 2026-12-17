@@ -223,6 +223,10 @@ struct AppBlockingView: View {
 
             Divider()
 
+            Text("German Word Challenge: While focus protection is active, trying to open Instagram, TikTok, or YouTube opens ScrollBreakFree. Complete 5 German word exercises to earn a 5-minute Scroll Pass (unless Strict Mode is locked).")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
             Text("You can also pair this with iOS Settings → Screen Time → App Limits (1 min/day on Instagram & TikTok) for native OS locking.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -105,6 +105,31 @@ struct RootTabView: View {
                 }
             )
         }
+        .sheet(
+            isPresented: Binding(
+                get: { store.pendingChallengeAppName != nil },
+                set: { if !$0 { store.dismissScrollChallenge() } }
+            )
+        ) {
+            ScrollInterventionSheet(
+                session: store.activeSession,
+                blockedAppName: store.pendingChallengeAppName,
+                initialMode: .germanChallenge,
+                scrollPassMinutes: 5,
+                strictLockRemaining: store.activeSession?.strictUnlockDate.map { max(0, $0.timeIntervalSince(store.now)) },
+                onReturnToStudy: {
+                    store.recordIntervention(returnedToStudy: true)
+                    store.dismissScrollChallenge()
+                },
+                onProceedToEndFlow: {
+                    selectedTab = .focus
+                    store.dismissScrollChallenge()
+                },
+                onUnlockScrollPass: {
+                    store.grantScrollPass(minutes: 5)
+                }
+            )
+        }
 
         if #available(iOS 26.1, *) {
             baseTabView

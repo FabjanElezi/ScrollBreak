@@ -42,7 +42,18 @@ public final class MacScrollBreakStore {
         engine.isBlockingCurrentlyActive(in: snapshot, at: now)
     }
 
+    public var isScrollPassActive: Bool {
+        engine.isScrollPassActive(in: snapshot, at: now)
+    }
+
+    public var scrollPassRemainingSeconds: TimeInterval {
+        engine.scrollPassRemainingSeconds(in: snapshot, at: now)
+    }
+
     public var blockingStatusLabel: String {
+        if isScrollPassActive {
+            return "Scroll Pass · \(ScrollBreakTheme.formatCountdown(scrollPassRemainingSeconds)) left"
+        }
         if let active = activeSession, active.isEnforcingBlock {
             if active.status == .onBreak {
                 return "Break Mode · YouTube Unlocked"
@@ -103,6 +114,30 @@ public final class MacScrollBreakStore {
     public func recordIntervention(returnedToStudy: Bool) {
         var updated = snapshot
         engine.recordIntervention(in: &updated, returnedToStudy: returnedToStudy, at: Date())
+        persist(updated)
+    }
+
+    @discardableResult
+    public func grantScrollPass(minutes: Int = 5) -> String? {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            let expiresAt = try engine.grantScrollPass(in: &updated, minutes: minutes, at: Date())
+            persist(updated)
+            SessionNotificationManager.shared.scheduleScrollPassEnd(
+                at: expiresAt,
+                enabled: updated.preferences.notificationsEnabled
+            )
+            return nil
+        } catch {
+            lastActionError = error.localizedDescription
+            return error.localizedDescription
+        }
+    }
+
+    public func endScrollPassEarly() {
+        var updated = snapshot
+        updated.scrollPassExpiresAt = nil
         persist(updated)
     }
 
@@ -515,6 +550,11 @@ public final class MacScrollBreakStore {
             }
         }
         snapshot = merged
+
+        if let passExpiresAt = snapshot.scrollPassExpiresAt, currentNow >= passExpiresAt {
+            reconcile(at: currentNow)
+            return
+        }
 
         if let active = snapshot.activeSession, active.isEnforcingBlock {
             if active.status == .onBreak, let breakEndsAt = active.breakEndsAt, currentNow >= breakEndsAt {

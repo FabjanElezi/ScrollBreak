@@ -11,6 +11,7 @@ public final class ScrollBreakStore {
     public private(set) var now: Date = Date()
     public private(set) var syncState: CloudSyncState = .idle
     public var lastActionError: String?
+    public var pendingChallengeAppName: String?
 
     public let screenTime: ScreenTimeManager
     public let nearbySync = NearbyPeerSyncService()
@@ -27,6 +28,7 @@ public final class ScrollBreakStore {
         self.screenTime = screenTime ?? ScreenTimeManager()
         self.snapshot = LocalStateStore.shared.loadSnapshot()
         reconcileAndSyncOS(at: Date(), broadcastToPeers: false)
+        consumePendingChallengeIfRecent(at: Date())
         startTicker()
         updateNearbySyncState()
         externalChangeObserver = NotificationCenter.default.addObserver(
@@ -38,6 +40,7 @@ public final class ScrollBreakStore {
                 guard let self else { return }
                 self.snapshot = LocalStateStore.shared.loadSnapshot()
                 self.reconcileAndSyncOS(at: Date(), broadcastToPeers: true)
+                self.consumePendingChallengeIfRecent(at: Date())
             }
         }
     }
@@ -60,7 +63,18 @@ public final class ScrollBreakStore {
         engine.isBlockingCurrentlyActive(in: snapshot, at: now)
     }
 
+    public var isScrollPassActive: Bool {
+        engine.isScrollPassActive(in: snapshot, at: now)
+    }
+
+    public var scrollPassRemainingSeconds: TimeInterval {
+        engine.scrollPassRemainingSeconds(in: snapshot, at: now)
+    }
+
     public var blockingStatusLabel: String {
+        if isScrollPassActive {
+            return "Scroll Pass · \(ScrollBreakTheme.formatCountdown(scrollPassRemainingSeconds)) left"
+        }
         if let active = activeSession, active.isEnforcingBlock {
             if active.status == .onBreak {
                 return "Break Mode · YouTube Unlocked"
@@ -161,6 +175,58 @@ public final class ScrollBreakStore {
             ScrollBreakHaptics.success()
         } else {
             ScrollBreakHaptics.lightTap()
+        }
+    }
+
+    @discardableResult
+    public func grantScrollPass(minutes: Int = 5) -> String? {
+        lastActionError = nil
+        do {
+            var updated = snapshot
+            let expiresAt = try engine.grantScrollPass(in: &updated, minutes: minutes, at: Date())
+            persistAndRefresh(updated)
+            SessionNotificationManager.shared.scheduleScrollPassEnd(
+                at: expiresAt,
+                enabled: updated.preferences.notificationsEnabled
+            )
+            ScrollBreakHaptics.success()
+            return nil
+        } catch {
+            lastActionError = error.localizedDescription
+            ScrollBreakHaptics.warning()
+            return error.localizedDescription
+        }
+    }
+
+    public func endScrollPassEarly() {
+        var updated = snapshot
+        updated.scrollPassExpiresAt = nil
+        persistAndRefresh(updated)
+        ScrollBreakHaptics.lightTap()
+    }
+
+    public func presentScrollChallenge(appName: String = "Blocked App") {
+        let now = Date()
+        var updated = snapshot
+        engine.reconcile(snapshot: &updated, at: now)
+        if engine.isBlockingCurrentlyActive(in: updated, at: now) {
+            pendingChallengeAppName = appName
+        }
+    }
+
+    public func dismissScrollChallenge() {
+        pendingChallengeAppName = nil
+    }
+
+    private func consumePendingChallengeIfRecent(at now: Date) {
+        var updated = snapshot
+        guard let appName = engine.consumePendingChallenge(in: &updated, maxAgeSeconds: 25, at: now) else {
+            return
+        }
+        snapshot = updated
+        LocalStateStore.shared.saveSnapshot(updated, at: now)
+        if engine.isBlockingCurrentlyActive(in: updated, at: now) {
+            pendingChallengeAppName = appName
         }
     }
 
@@ -409,8 +475,10 @@ public final class ScrollBreakStore {
 
     public func handleSceneDidBecomeActive() {
         // Reload from disk in case ShieldConfiguration / DeviceActivityMonitor extensions updated stats.
+        let now = Date()
         snapshot = LocalStateStore.shared.loadSnapshot()
-        reconcileAndSyncOS(at: Date(), broadcastToPeers: true)
+        reconcileAndSyncOS(at: now, broadcastToPeers: true)
+        consumePendingChallengeIfRecent(at: now)
         updateNearbySyncState()
         calendarService.refreshPermissionAndAnalyzeIfAuthorized()
         Task { await syncWithCloudKit() }
@@ -570,6 +638,11 @@ public final class ScrollBreakStore {
                 blockedTargetCount: screenTime.selectedCount,
                 at: currentNow
             )
+        }
+
+        if let passExpiresAt = snapshot.scrollPassExpiresAt, currentNow >= passExpiresAt {
+            reconcileAndSyncOS(at: currentNow)
+            return
         }
 
         if let active = snapshot.activeSession, active.isEnforcingBlock {

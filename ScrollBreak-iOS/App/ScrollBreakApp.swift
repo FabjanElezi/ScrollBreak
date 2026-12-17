@@ -41,6 +41,10 @@ struct ScrollBreakApp: App {
         case "ritual":
             deepLinkTab = .dashboard
             openRitualFromDeepLink = true
+        case "challenge":
+            let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            let appName = comps?.queryItems?.first(where: { $0.name == "app" })?.value ?? "Blocked App"
+            store.presentScrollChallenge(appName: appName)
         case "start":
             let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
             let mins = comps?.queryItems?.first(where: { $0.name == "minutes" })?.value.flatMap(Int.init) ?? 25

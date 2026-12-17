@@ -195,6 +195,26 @@ struct MacDashboardView: View {
                 .liquidGlassSecondaryButton()
             }
 
+            if store.isScrollPassActive {
+                HStack(spacing: 10) {
+                    Image(systemName: "character.book.closed")
+                        .foregroundStyle(ScrollBreakTheme.cooldownAmber)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Scroll Pass Active · \(ScrollBreakTheme.formatCountdown(store.scrollPassRemainingSeconds))")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Sites are temporarily unlocked until this pass ends.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Resume Blocking") {
+                        store.endScrollPassEarly()
+                    }
+                    .liquidGlassSecondaryButton(tint: ScrollBreakTheme.activeGreen)
+                }
+                .scrollBreakCard(padding: 12)
+            }
+
             if store.snapshot.preferences.nearbySyncEnabled {
                 HStack(spacing: 6) {
                     Image(systemName: store.nearbySync.connectedPeerNames.isEmpty ? "wifi" : "laptopcomputer.and.iphone")

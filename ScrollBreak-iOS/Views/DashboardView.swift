@@ -122,7 +122,7 @@ struct DashboardView: View {
             Spacer()
             BlockingStatusPill(
                 isBlocking: store.isBlockingActive,
-                label: store.isBlockingActive ? "Protected" : "Standby"
+                label: store.isScrollPassActive ? "Scroll Pass" : (store.isBlockingActive ? "Protected" : "Standby")
             )
         }
     }
@@ -217,6 +217,16 @@ struct DashboardView: View {
             Text(store.blockingStatusLabel)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
+            if store.isScrollPassActive {
+                Button {
+                    store.endScrollPassEarly()
+                } label: {
+                    Label("Resume Blocking Now", systemImage: "shield.fill")
+                        .font(.caption.weight(.semibold))
+                }
+                .liquidGlassSecondaryButton(tint: ScrollBreakTheme.activeGreen)
+            }
 
             if store.snapshot.preferences.nearbySyncEnabled {
                 HStack(spacing: 6) {
