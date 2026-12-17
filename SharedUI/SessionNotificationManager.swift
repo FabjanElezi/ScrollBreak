@@ -10,6 +10,7 @@ public final class SessionNotificationManager {
         static let sessionComplete = "scrollbreak.session.complete"
         static let cooldownReady = "scrollbreak.cooldown.ready"
         static let breakComplete = "scrollbreak.break.complete"
+        static let scrollPassEnd = "scrollbreak.scrollpass.end"
     }
 
     private init() {}
@@ -75,9 +76,27 @@ public final class SessionNotificationManager {
         center.add(request)
     }
 
+    public func scheduleScrollPassEnd(at expiresAt: Date, enabled: Bool) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [NotificationID.scrollPassEnd])
+
+        guard enabled else { return }
+        let interval = expiresAt.timeIntervalSinceNow
+        guard interval > 2 else { return }
+
+        let content = UNMutableNotificationContent()
+        content.title = "Scroll Pass Ended — Blocking Active"
+        content.body = "Your 5-minute Scroll Pass expired. Instagram, TikTok, and distracting sites are blocked again."
+        content.sound = .default
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+        let request = UNNotificationRequest(identifier: NotificationID.scrollPassEnd, content: content, trigger: trigger)
+        center.add(request)
+    }
+
     public func cancelAllSessionNotifications() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(
-            withIdentifiers: [NotificationID.sessionComplete, NotificationID.cooldownReady, NotificationID.breakComplete]
+            withIdentifiers: [NotificationID.sessionComplete, NotificationID.cooldownReady, NotificationID.breakComplete, NotificationID.scrollPassEnd]
         )
     }
 }

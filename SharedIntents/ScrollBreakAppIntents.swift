@@ -186,7 +186,11 @@ public struct IsFocusActiveIntent: AppIntent {
         engine.reconcile(snapshot: &snapshot, at: now)
         let active = engine.isBlockingCurrentlyActive(in: snapshot, at: now)
         if active {
+            engine.markPendingChallenge(in: &snapshot, appName: "Instagram / TikTok", at: now)
+            LocalStateStore.shared.saveSnapshot(snapshot, at: now)
             return .result(value: true, dialog: "Yes, ScrollBreak focus protection is active.")
+        } else if engine.isScrollPassActive(in: snapshot, at: now) {
+            return .result(value: false, dialog: "No, your temporary 5-minute Scroll Pass is active.")
         } else {
             return .result(value: false, dialog: "No, ScrollBreak is currently in standby.")
         }
@@ -208,10 +212,35 @@ public struct IsYouTubeBlockedIntent: AppIntent {
         engine.reconcile(snapshot: &snapshot, at: now)
         let blocked = engine.isYouTubeBlockingActive(in: snapshot, at: now)
         if blocked {
+            engine.markPendingChallenge(in: &snapshot, appName: "YouTube", at: now)
+            LocalStateStore.shared.saveSnapshot(snapshot, at: now)
             return .result(value: true, dialog: "Yes, YouTube is blocked during your study session.")
         } else {
             return .result(value: false, dialog: "No, YouTube is allowed right now.")
         }
+    }
+}
+
+public struct OpenScrollChallengeIntent: AppIntent {
+    public static let title: LocalizedStringResource = "Open German Scroll Challenge"
+    public static let description = IntentDescription("Opens ScrollBreak directly into the 5-question German word exercise to earn a 5-minute Scroll Pass.")
+    public static let openAppWhenRun: Bool = true
+
+    @Parameter(title: "App Name")
+    public var appName: String?
+
+    public init() {}
+
+    @MainActor
+    public func perform() async throws -> some IntentResult & ProvidesDialog {
+        let now = Date()
+        let engine = FocusSessionEngine()
+        var snapshot = LocalStateStore.shared.loadSnapshot()
+        engine.reconcile(snapshot: &snapshot, at: now)
+        engine.markPendingChallenge(in: &snapshot, appName: appName ?? "Social App", at: now)
+        LocalStateStore.shared.saveSnapshot(snapshot, at: now)
+        NotificationCenter.default.post(name: .scrollBreakExternalStateDidChange, object: nil)
+        return .result(dialog: "Opening the German word exercise in ScrollBreak.")
     }
 }
 
@@ -289,6 +318,15 @@ public struct ScrollBreakShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Take Break",
             systemImageName: "cup.and.saucer"
+        )
+        AppShortcut(
+            intent: OpenScrollChallengeIntent(),
+            phrases: [
+                "Complete German challenge in \(.applicationName)",
+                "Earn scroll pass in \(.applicationName)"
+            ],
+            shortTitle: "German Challenge",
+            systemImageName: "character.book.closed"
         )
     }
 }
