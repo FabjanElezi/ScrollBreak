@@ -86,6 +86,9 @@ public struct SharedStateSnapshot: Codable, Sendable, Equatable {
     public var lastSafariHeartbeat: Date?
     public var lastSyncDate: Date?
     public var didSeedYouTubeRules: Bool
+    public var scrollPassExpiresAt: Date?
+    public var pendingChallengeTriggeredAt: Date?
+    public var pendingChallengeAppName: String?
 
     public init(
         activeSession: FocusSession? = nil,
@@ -99,7 +102,10 @@ public struct SharedStateSnapshot: Codable, Sendable, Equatable {
         lastChromeHeartbeat: Date? = nil,
         lastSafariHeartbeat: Date? = nil,
         lastSyncDate: Date? = nil,
-        didSeedYouTubeRules: Bool = true
+        didSeedYouTubeRules: Bool = true,
+        scrollPassExpiresAt: Date? = nil,
+        pendingChallengeTriggeredAt: Date? = nil,
+        pendingChallengeAppName: String? = nil
     ) {
         self.activeSession = activeSession
         self.sessionHistory = sessionHistory
@@ -113,6 +119,9 @@ public struct SharedStateSnapshot: Codable, Sendable, Equatable {
         self.lastSafariHeartbeat = lastSafariHeartbeat
         self.lastSyncDate = lastSyncDate
         self.didSeedYouTubeRules = didSeedYouTubeRules
+        self.scrollPassExpiresAt = scrollPassExpiresAt
+        self.pendingChallengeTriggeredAt = pendingChallengeTriggeredAt
+        self.pendingChallengeAppName = pendingChallengeAppName
     }
 
     public init(from decoder: Decoder) throws {
@@ -129,6 +138,9 @@ public struct SharedStateSnapshot: Codable, Sendable, Equatable {
         lastSafariHeartbeat = try c.decodeIfPresent(Date.self, forKey: .lastSafariHeartbeat)
         lastSyncDate = try c.decodeIfPresent(Date.self, forKey: .lastSyncDate)
         didSeedYouTubeRules = try c.decodeIfPresent(Bool.self, forKey: .didSeedYouTubeRules) ?? false
+        scrollPassExpiresAt = try c.decodeIfPresent(Date.self, forKey: .scrollPassExpiresAt)
+        pendingChallengeTriggeredAt = try c.decodeIfPresent(Date.self, forKey: .pendingChallengeTriggeredAt)
+        pendingChallengeAppName = try c.decodeIfPresent(String.self, forKey: .pendingChallengeAppName)
     }
 }
 

@@ -73,6 +73,9 @@ public struct FocusSessionEngine: Sendable {
             status: .active
         )
         snapshot.activeSession = session
+        snapshot.scrollPassExpiresAt = nil
+        snapshot.pendingChallengeTriggeredAt = nil
+        snapshot.pendingChallengeAppName = nil
         return session
     }
 
@@ -241,9 +244,17 @@ public struct FocusSessionEngine: Sendable {
         }
     }
 
-    /// Reconciles break expiration and active session completion if `now >= targetEndDate`.
+    /// Reconciles break expiration, scroll pass expiration, and active session completion if `now >= targetEndDate`.
     @discardableResult
     public func reconcile(snapshot: inout SharedStateSnapshot, at now: Date = Date()) -> FocusSession? {
+        if let passExpiresAt = snapshot.scrollPassExpiresAt, now >= passExpiresAt {
+            snapshot.scrollPassExpiresAt = nil
+        }
+        if let triggeredAt = snapshot.pendingChallengeTriggeredAt, now.timeIntervalSince(triggeredAt) > 120 {
+            snapshot.pendingChallengeTriggeredAt = nil
+            snapshot.pendingChallengeAppName = nil
+        }
+
         guard var session = snapshot.activeSession else { return nil }
 
         // Auto-resume focus when a scheduled Eating/Resting break timer expires.
@@ -372,8 +383,78 @@ public struct FocusSessionEngine: Sendable {
         }
     }
 
+    /// Returns whether a temporary earned Scroll Pass is currently active.
+    public func isScrollPassActive(in snapshot: SharedStateSnapshot, at now: Date = Date()) -> Bool {
+        guard let expiresAt = snapshot.scrollPassExpiresAt else { return false }
+        return now < expiresAt
+    }
+
+    /// Remaining seconds on an active temporary Scroll Pass, or `0` if inactive/expired.
+    public func scrollPassRemainingSeconds(in snapshot: SharedStateSnapshot, at now: Date = Date()) -> TimeInterval {
+        guard let expiresAt = snapshot.scrollPassExpiresAt else { return 0 }
+        return max(0, expiresAt.timeIntervalSince(now))
+    }
+
+    /// Grants a temporary Scroll Pass (default 5 minutes) after completing a focus challenge, unless Strict Mode locks early exit.
+    @discardableResult
+    public func grantScrollPass(
+        in snapshot: inout SharedStateSnapshot,
+        minutes: Int = 5,
+        at now: Date = Date(),
+        calendar: Calendar = .current
+    ) throws -> Date {
+        reconcile(snapshot: &snapshot, at: now)
+
+        if let session = snapshot.activeSession,
+           session.isEnforcingBlock,
+           let unlock = session.strictUnlockDate,
+           now < unlock {
+            throw FocusSessionError.lockedByStrictMode(unlockDate: unlock)
+        }
+
+        let duration = TimeInterval(max(1, minutes) * 60)
+        let expiresAt = now.addingTimeInterval(duration)
+        snapshot.scrollPassExpiresAt = expiresAt
+        snapshot.pendingChallengeTriggeredAt = nil
+        snapshot.pendingChallengeAppName = nil
+        recordIntervention(in: &snapshot, returnedToStudy: false, at: now, calendar: calendar)
+        return expiresAt
+    }
+
+    /// Marks that a blocked app triggered a challenge so reopening ScrollBreak opens the German exercise automatically.
+    public func markPendingChallenge(
+        in snapshot: inout SharedStateSnapshot,
+        appName: String? = nil,
+        at now: Date = Date()
+    ) {
+        snapshot.pendingChallengeTriggeredAt = now
+        if let appName {
+            let trimmed = appName.trimmingCharacters(in: .whitespacesAndNewlines)
+            snapshot.pendingChallengeAppName = trimmed.isEmpty ? nil : trimmed
+        }
+    }
+
+    /// Returns the pending blocked app name if triggered within `maxAgeSeconds`, clearing the pending trigger.
+    public func consumePendingChallenge(
+        in snapshot: inout SharedStateSnapshot,
+        maxAgeSeconds: TimeInterval = 25,
+        at now: Date = Date()
+    ) -> String? {
+        defer {
+            snapshot.pendingChallengeTriggeredAt = nil
+            snapshot.pendingChallengeAppName = nil
+        }
+        guard let triggeredAt = snapshot.pendingChallengeTriggeredAt else { return nil }
+        let age = now.timeIntervalSince(triggeredAt)
+        guard age >= -2 && age <= maxAgeSeconds else { return nil }
+        return snapshot.pendingChallengeAppName ?? "Blocked App"
+    }
+
     /// Determines whether blocking is currently enforced by either a manual session or an active schedule.
     public func isBlockingCurrentlyActive(in snapshot: SharedStateSnapshot, at now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        if isScrollPassActive(in: snapshot, at: now) {
+            return false
+        }
         if let active = snapshot.activeSession, active.isEnforcingBlock, active.remainingSeconds(at: now) > 0 {
             return true
         }
@@ -384,6 +465,9 @@ public struct FocusSessionEngine: Sendable {
     public func isYouTubeBlockingActive(in snapshot: SharedStateSnapshot, at now: Date = Date(), calendar: Calendar = .current) -> Bool {
         var mutable = snapshot
         reconcile(snapshot: &mutable, at: now)
+        if isScrollPassActive(in: mutable, at: now) {
+            return false
+        }
         if mutable.activeSession?.status == .onBreak {
             return false
         }
@@ -400,6 +484,7 @@ public struct FocusSessionEngine: Sendable {
         let activeSchedules = scheduleEvaluator.activeSchedules(in: mutable.schedules, at: now, calendar: calendar)
         let sessionActive = mutable.activeSession?.isEnforcingBlock == true
         let isOnBreak = mutable.activeSession?.status == .onBreak
+        let passActive = isScrollPassActive(in: mutable, at: now)
 
         let domains = mutable.blockedDomains
             .filter { rule in
@@ -408,10 +493,13 @@ public struct FocusSessionEngine: Sendable {
             }
             .map(\.domain)
 
-        let isBlocking = (sessionActive || !activeSchedules.isEmpty) && !domains.isEmpty
+        let isBlocking = !passActive && (sessionActive || !activeSchedules.isEmpty) && !domains.isEmpty
 
         let reason: String
-        if isOnBreak, let session = mutable.activeSession {
+        if passActive, let passEnds = mutable.scrollPassExpiresAt {
+            let mins = max(1, Int(ceil(passEnds.timeIntervalSince(now) / 60)))
+            reason = "Scroll Pass Active · \(mins)m left"
+        } else if isOnBreak, let session = mutable.activeSession {
             let breakLabel = session.breakReason ?? "Eating / Resting Break"
             reason = "\(breakLabel) · YouTube unlocked"
         } else if sessionActive, let session = mutable.activeSession {
